@@ -1,0 +1,208 @@
+GPU % Utilization                          :          85.714
+GPU % Bus Busy                             :          33.843
+% Texture Fetch Stall                      :           6.389
+% Stalled on System Memory                 :           8.898
+% Prims Trivially Rejected                 :          44.935
+% LRZ Busy                                 :          63.251
+LRZ Pixels Killed                          :    13579226.000
+% Shaders Busy                             :          43.908
+% Shaders Stalled                          :           7.120
+Fragments Shaded / Second                  :  3126531072.000
+% Time Shading Fragments                   :          94.445
+Read Total (Bytes/sec)                     :  5201206784.000
+Write Total (Bytes/sec)                    :  4240685568.000
+Avg Bytes / Fragment                       :           0.341
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          84.909
+GPU % Bus Busy                             :          35.418
+% Texture Fetch Stall                      :           6.551
+% Stalled on System Memory                 :           9.371
+% Prims Trivially Rejected                 :          48.648
+% LRZ Busy                                 :          64.286
+LRZ Pixels Killed                          :    12138829.000
+% Shaders Busy                             :          45.096
+% Shaders Stalled                          :           7.040
+Fragments Shaded / Second                  :  3225345280.000
+% Time Shading Fragments                   :          94.712
+Read Total (Bytes/sec)                     :  5388383744.000
+Write Total (Bytes/sec)                    :  4378450944.000
+Avg Bytes / Fragment                       :           0.338
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          82.807
+GPU % Bus Busy                             :          36.687
+% Texture Fetch Stall                      :           6.685
+% Stalled on System Memory                 :           9.650
+% Prims Trivially Rejected                 :          51.530
+% LRZ Busy                                 :          65.221
+LRZ Pixels Killed                          :    16518650.000
+% Shaders Busy                             :          45.991
+% Shaders Stalled                          :           6.780
+Fragments Shaded / Second                  :  3309017344.000
+% Time Shading Fragments                   :          94.996
+Read Total (Bytes/sec)                     :  5447947264.000
+Write Total (Bytes/sec)                    :  4438604800.000
+Avg Bytes / Fragment                       :           0.337
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          84.280
+GPU % Bus Busy                             :          32.811
+% Texture Fetch Stall                      :           6.082
+% Stalled on System Memory                 :           8.215
+% Prims Trivially Rejected                 :          47.886
+% LRZ Busy                                 :          61.917
+LRZ Pixels Killed                          :    14383907.000
+% Shaders Busy                             :          42.360
+% Shaders Stalled                          :           7.320
+Fragments Shaded / Second                  :  3199801344.000
+% Time Shading Fragments                   :          94.361
+Read Total (Bytes/sec)                     :  5082835968.000
+Write Total (Bytes/sec)                    :  4071317760.000
+Avg Bytes / Fragment                       :           0.328
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          82.890
+GPU % Bus Busy                             :          31.979
+% Texture Fetch Stall                      :           6.315
+% Stalled on System Memory                 :           8.530
+% Prims Trivially Rejected                 :          46.841
+% LRZ Busy                                 :          59.619
+LRZ Pixels Killed                          :    20949614.000
+% Shaders Busy                             :          43.118
+% Shaders Stalled                          :           7.275
+Fragments Shaded / Second                  :  3140165888.000
+% Time Shading Fragments                   :          94.362
+Read Total (Bytes/sec)                     :  4752661504.000
+Write Total (Bytes/sec)                    :  3830585600.000
+Avg Bytes / Fragment                       :           0.335
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          86.245
+GPU % Bus Busy                             :          28.615
+% Texture Fetch Stall                      :           5.628
+% Stalled on System Memory                 :           8.140
+% Prims Trivially Rejected                 :          40.812
+% LRZ Busy                                 :          56.458
+LRZ Pixels Killed                          :    17064770.000
+% Shaders Busy                             :          41.180
+% Shaders Stalled                          :           7.645
+Fragments Shaded / Second                  :  3058642432.000
+% Time Shading Fragments                   :          93.664
+Read Total (Bytes/sec)                     :  4336598528.000
+Write Total (Bytes/sec)                    :  3461530368.000
+Avg Bytes / Fragment                       :           0.317
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          84.721
+GPU % Bus Busy                             :          31.510
+% Texture Fetch Stall                      :           6.144
+% Stalled on System Memory                 :           8.971
+% Prims Trivially Rejected                 :          47.376
+% LRZ Busy                                 :          60.110
+LRZ Pixels Killed                          :    20469400.000
+% Shaders Busy                             :          44.157
+% Shaders Stalled                          :           7.137
+Fragments Shaded / Second                  :  3199990784.000
+% Time Shading Fragments                   :          94.508
+Read Total (Bytes/sec)                     :  4654877696.000
+Write Total (Bytes/sec)                    :  3777741568.000
+Avg Bytes / Fragment                       :           0.326
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          81.996
+GPU % Bus Busy                             :          32.923
+% Texture Fetch Stall                      :           6.426
+% Stalled on System Memory                 :           8.906
+% Prims Trivially Rejected                 :          48.728
+% LRZ Busy                                 :          60.385
+LRZ Pixels Killed                          :    24648400.000
+% Shaders Busy                             :          44.420
+% Shaders Stalled                          :           7.189
+Fragments Shaded / Second                  :  3239808768.000
+% Time Shading Fragments                   :          94.598
+Read Total (Bytes/sec)                     :  4792193536.000
+Write Total (Bytes/sec)                    :  3904164096.000
+Avg Bytes / Fragment                       :           0.338
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          80.680
+GPU % Bus Busy                             :          33.359
+% Texture Fetch Stall                      :           6.454
+% Stalled on System Memory                 :           9.133
+% Prims Trivially Rejected                 :          49.827
+% LRZ Busy                                 :          60.823
+LRZ Pixels Killed                          :    27261214.000
+% Shaders Busy                             :          44.651
+% Shaders Stalled                          :           7.195
+Fragments Shaded / Second                  :  3257881088.000
+% Time Shading Fragments                   :          94.653
+Read Total (Bytes/sec)                     :  4750220288.000
+Write Total (Bytes/sec)                    :  3880833024.000
+Avg Bytes / Fragment                       :           0.343
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          80.791
+GPU % Bus Busy                             :          33.832
+% Texture Fetch Stall                      :           6.339
+% Stalled on System Memory                 :           9.757
+% Prims Trivially Rejected                 :          50.665
+% LRZ Busy                                 :          62.163
+LRZ Pixels Killed                          :    37569360.000
+% Shaders Busy                             :          45.757
+% Shaders Stalled                          :           6.835
+Fragments Shaded / Second                  :  3380802304.000
+% Time Shading Fragments                   :          94.839
+Read Total (Bytes/sec)                     :  4692731904.000
+Write Total (Bytes/sec)                    :  3896543232.000
+Avg Bytes / Fragment                       :           0.344
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          82.998
+GPU % Bus Busy                             :          32.455
+% Texture Fetch Stall                      :           5.829
+% Stalled on System Memory                 :           9.087
+% Prims Trivially Rejected                 :          48.130
+% LRZ Busy                                 :          62.001
+LRZ Pixels Killed                          :    54263736.000
+% Shaders Busy                             :          43.580
+% Shaders Stalled                          :           6.865
+Fragments Shaded / Second                  :  3249215488.000
+% Time Shading Fragments                   :          94.457
+Read Total (Bytes/sec)                     :  4676777984.000
+Write Total (Bytes/sec)                    :  3887915008.000
+Avg Bytes / Fragment                       :           0.336
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          84.623
+GPU % Bus Busy                             :          30.017
+% Texture Fetch Stall                      :           5.738
+% Stalled on System Memory                 :           8.728
+% Prims Trivially Rejected                 :          39.292
+% LRZ Busy                                 :          57.314
+LRZ Pixels Killed                          :    40788244.000
+% Shaders Busy                             :          40.870
+% Shaders Stalled                          :           7.774
+Fragments Shaded / Second                  :  2973835264.000
+% Time Shading Fragments                   :          93.497
+Read Total (Bytes/sec)                     :  4411469824.000
+Write Total (Bytes/sec)                    :  3544078080.000
+Avg Bytes / Fragment                       :           0.347
+GPU Frequency                              :   690000000.000
+
+GPU % Utilization                          :          83.908
+GPU % Bus Busy                             :          29.600
+% Texture Fetch Stall                      :           5.894
+% Stalled on System Memory                 :           8.173
+% Prims Trivially Rejected                 :          39.537
+% LRZ Busy                                 :          57.931
+LRZ Pixels Killed                          :    36738936.000
+% Shaders Busy                             :          41.092
+% Shaders Stalled                          :           8.211
+Fragments Shaded / Second                  :  2969078272.000
+% Time Shading Fragments                   :          93.544
+Read Total (Bytes/sec)                     :  4404120576.000
+Write Total (Bytes/sec)                    :  3535153920.000
+Avg Bytes / Fragment                       :           0.346
+GPU Frequency                              :   690000000.000
+
