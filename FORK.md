@@ -17,6 +17,7 @@
 | SDL2 `release-2.32.10` с lg4ff-драйвером G29/G923 | `patches/sdl2-g923-lg4ff.diff` | в игре на Quest 3 проверено 2026-11-24 |
 | Патч официального APK v0.6.0: `libSDL2.so` + импортёр | `tools/nfsu-wheel/build.sh` → `build/wheel/NFSU-VR-wheel.apk` | то же |
 | Интеграция `lg4ff-hid` на стороне игры | ветка `usb-racing-wheel`, PR [DR-89/nfsu-vr#2](https://github.com/DR-89/nfsu-vr/pull/2) | собирается, юнит-тест проходит, на шлеме не запускалась |
+| WingMan Formula Force GP (`046d:c293`) в том же драйвере + `patch_hid_usb.py` (HIDDeviceUSB без OUT-эндпоинта) | ветка `wingman-ffg` | собрано 2026-11-29, руля у нас нет, отдано на внешний тест |
 | Официальные APK (0.3.0, 0.6.0) и `game-manifest.json` | `build/release/` (не в git) | |
 
 Проверено в игре через сборку `tools/nfsu-wheel`: руль с компенсацией 24 % deadzone, ограничение поворота по
@@ -28,6 +29,18 @@
 `build/wheel/SDL2` и каждый раз накладывает патч заново. Запуск только через
 `~/orca/projects/mac-build-lock.sh run "nfsu-vr: wheel APK" -- tools/nfsu-wheel/build.sh`.
 Подпись не официальная: официальный APK придётся удалить, вместе с ним пропадут импортированные данные.
+
+### WingMan Formula Force GP (тест у внешнего тестера)
+
+Протокол из Linux `hid-lg.c` (`ffg_rdesc_fixed`) и `hid-lg4ff.c`: отчёт 7 байт, руль 10 бит (0..1023) в байтах 0-1,
+6 кнопок в битах 10-15 (2 лепестка + 4 кнопки), байт 3 общая ось педалей, байты 4 и 5 раздельные педали.
+Поворот фиксирован 180° (команды range нет), FFB: constant force + автоцентр теми же командами, что у G29.
+Догадки, которые проверит лог тестера (`adb logcat -s SDL`, строки `lg4ff: FFG ...`):
+- газ байт 4, тормоз байт 5; направление педалей берётся из первого отчёта (педали в покое);
+- лепестки биты 4 (вверх) и 5 (вниз), кнопки 0-3 = A/B/X/Y;
+- есть ли у руля interrupt OUT: если нет, `patch_hid_usb.py` шлёт FFB через SET_REPORT по control pipe
+  (в логе `ffb writes: stop N, autocenter N`, отрицательное значит не дошло).
+В игре поставить поворот руля 180°. После подтверждения перенести в `lg4ff-hid` (Wheel VR).
 
 ## Шаги
 

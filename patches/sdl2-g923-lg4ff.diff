@@ -1,9 +1,10 @@
 SDL 2.32.10 (5d24957) as shipped in tools/nfsu-wheel: lg4ff HIDAPI driver tuned for NFSU VR
 (24% deadzone pre-compensation, range follows vr-settings.ini, Quest Touch pads ignored).
+Also drives the WingMan Formula Force GP (046d:c293), not yet tested on hardware.
 Generic version: lg4ff-hid/patches/sdl2-lg4ff-hidapi-driver.diff.
 
 diff --git a/include/SDL_hints.h b/include/SDL_hints.h
-index 6713d01fe..00b8a0d3f 100644
+index 6713d01..00b8a0d 100644
 --- a/include/SDL_hints.h
 +++ b/include/SDL_hints.h
 @@ -1048,6 +1048,11 @@ extern "C" {
@@ -19,7 +20,7 @@ index 6713d01fe..00b8a0d3f 100644
   * A variable controlling whether the HIDAPI driver for Bluetooth Steam
   * Controllers should be used.
 diff --git a/src/joystick/SDL_gamecontroller.c b/src/joystick/SDL_gamecontroller.c
-index 36e521eb9..173a81323 100644
+index 36e521e..173a813 100644
 --- a/src/joystick/SDL_gamecontroller.c
 +++ b/src/joystick/SDL_gamecontroller.c
 @@ -2126,6 +2126,15 @@ SDL_bool SDL_ShouldIgnoreGameController(const char *name, SDL_JoystickGUID guid)
@@ -40,10 +41,10 @@ index 36e521eb9..173a81323 100644
          SDL_GetHintBoolean("STEAM_COMPAT_PROTON", SDL_FALSE)) {
 diff --git a/src/joystick/hidapi/SDL_hidapi_lg4ff.c b/src/joystick/hidapi/SDL_hidapi_lg4ff.c
 new file mode 100644
-index 000000000..2bdc43a5d
+index 0000000..b54f22e
 --- /dev/null
 +++ b/src/joystick/hidapi/SDL_hidapi_lg4ff.c
-@@ -0,0 +1,564 @@
+@@ -0,0 +1,666 @@
 +/*
 +  Simple DirectMedia Layer
 +  Copyright (C) 2025 Simon Wood <simon@mungewell.org>
@@ -70,7 +71,9 @@ index 000000000..2bdc43a5d
 +/*
 +  ALTERED SOURCE VERSION (Wheel VR project, local fork, not for upstream).
 +  Reduced SDL2 port of SDL3's SDL_hidapi_lg4ff.c for the Logitech G29 / G923
-+  (PlayStation/PC), made for the NFS Underground VR port on Meta Quest.
++  (PlayStation/PC) and the WingMan Formula Force GP (untested on hardware: report
++  layout and commands from Linux hid-lg / hid-lg4ff), made for the NFS Underground
++  VR port on Meta Quest.
 +  The wheel is presented as a standard HIDAPI gamepad so that SDL2's automatic
 +  HIDAPI mapping turns it into an SDL_GameController:
 +    steering         -> left stick X (with optional dead zone pre-compensation)
@@ -99,6 +102,7 @@ index 000000000..2bdc43a5d
 +#define USB_DEVICE_ID_LOGITECH_G29_WHEEL    0xc24f
 +#define USB_DEVICE_ID_LOGITECH_G923_WHEEL   0xc266
 +#define USB_DEVICE_ID_LOGITECH_G923_PS_WHEEL 0xc267
++#define USB_DEVICE_ID_LOGITECH_WINGMAN_FFG  0xc293 /* WingMan Formula Force GP, fixed 180 degrees */
 +
 +/* Defaults chosen for NFS Underground VR; each can be overridden by an env var */
 +#define LG4FF_DEFAULT_RANGE      900 /* SDL_HIDAPI_LG4FF_RANGE, degrees 40..900 */
@@ -153,6 +157,10 @@ index 000000000..2bdc43a5d
 +    char *settings_path;       /* NULL when the range is fixed */
 +    Uint32 settings_check_ms;
 +    struct stat settings_stat; /* last seen file state; re-read only when it changes */
++    SDL_bool ffg;              /* WingMan Formula Force GP: different report, no range command */
++    SDL_bool ffg_pedals_known; /* rest values of the FFG pedals were seen */
++    SDL_bool ffg_invert[2];    /* pedal reads 255 at rest */
++    Uint8 ffg_last_raw[7];     /* for logging changes of the raw FFG report */
 +} SDL_DriverLg4ff_Context;
 +
 +static int Lg4ff_GetEnvInt(const char *name, int min, int max, int def)
@@ -210,7 +218,8 @@ index 000000000..2bdc43a5d
 +    }
 +    if (product_id != USB_DEVICE_ID_LOGITECH_G29_WHEEL &&
 +        product_id != USB_DEVICE_ID_LOGITECH_G923_WHEEL &&
-+        product_id != USB_DEVICE_ID_LOGITECH_G923_PS_WHEEL) {
++        product_id != USB_DEVICE_ID_LOGITECH_G923_PS_WHEEL &&
++        product_id != USB_DEVICE_ID_LOGITECH_WINGMAN_FFG) {
 +        return SDL_FALSE;
 +    }
 +    if (interface_number > 0) {
@@ -340,6 +349,22 @@ index 000000000..2bdc43a5d
 +    /* Not fatal: Android's hidapi backend is always non-blocking and returns -1 here */
 +    SDL_hid_set_nonblocking(device->dev, 1);
 +
++    if (device->product_id == USB_DEVICE_ID_LOGITECH_WINGMAN_FFG) {
++        /* Steering lock is fixed in hardware (180 degrees), there is no range command.
++           Force feedback is constant force + autocenter, the same commands as the G29.
++           Its USB descriptor may lack an interrupt OUT endpoint; writes then go out as
++           SET_REPORT on the control pipe (patched HIDDeviceUSB), and a failing write only
++           costs force feedback, so the wheel is kept either way. */
++        int stop = Lg4ff_StopForces(device);
++        int ac = Lg4ff_SetAutoCenter(device, Lg4ff_GetEnvInt("SDL_HIDAPI_LG4FF_AUTOCENTER", 0, 100, LG4FF_DEFAULT_AUTOCENTER) * 65535 / 100);
++        ctx->ffg = SDL_TRUE;
++        ctx->range = 180;
++        HIDAPI_SetDeviceName(device, "Logitech WingMan Formula Force GP");
++        SDL_Log("lg4ff: %04x:%04x WingMan Formula Force GP ready (fixed 180 degrees, steer comp %d%%, rumble max %d, ffb writes: stop %d, autocenter %d)",
++                device->vendor_id, device->product_id, ctx->steer_comp, ctx->rumble_max, stop, ac);
++        return HIDAPI_JoystickConnected(device, NULL);
++    }
++
 +    /* A failing write means this isn't the interface with the output endpoint */
 +    if (Lg4ff_StopForces(device) < 0) {
 +        return SDL_FALSE;
@@ -456,6 +481,82 @@ index 000000000..2bdc43a5d
 +    return (Sint16)(n < 0 ? -v : v);
 +}
 +
++/* WingMan Formula Force GP, report layout from Linux hid-lg.c (ffg_rdesc_fixed) and hid-lg4ff.c:
++   byte 0-1: steering 10 bit (0..1023) + 6 buttons in bits 10..15 (2 paddles + 4 buttons)
++   byte 2: vendor, byte 3: combined pedals, byte 4: Y pedal, byte 5: Z pedal, byte 6: vendor.
++   Which bits are the paddles and which pedal is the throttle is not documented, and the
++   pedal direction is taken from the first report (pedals are assumed to be at rest then).
++   Every change of the raw report is logged, so a tester's logcat settles the mapping. */
++enum
++{
++    FFG_THROTTLE_BYTE = 4,
++    FFG_BRAKE_BYTE = 5,
++    FFG_PADDLE_UP = 4,   /* button bit, gear up */
++    FFG_PADDLE_DOWN = 5, /* button bit, gear down */
++    FFG_NUM_BUTTONS = 6
++};
++
++static Sint16 Lg4ff_FfgPedal(SDL_DriverLg4ff_Context *ctx, int index, Uint8 raw)
++{
++    int v = ctx->ffg_invert[index] ? 255 - raw : raw;
++    return (Sint16)(v * 257 - 32768);
++}
++
++static void HIDAPI_DriverLg4ff_HandleFfgReport(SDL_Joystick *joystick, SDL_DriverLg4ff_Context *ctx, const Uint8 *data, int size)
++{
++    Uint8 raw[7] = { 0 };
++    Uint32 buttons;
++    Uint16 steer10;
++    int i;
++
++    if (size < 6) {
++        return;
++    }
++    SDL_memcpy(raw, data, SDL_min((size_t)size, sizeof(raw)));
++
++    if (!ctx->ffg_pedals_known) {
++        ctx->ffg_invert[0] = raw[FFG_THROTTLE_BYTE] > 127;
++        ctx->ffg_invert[1] = raw[FFG_BRAKE_BYTE] > 127;
++        ctx->ffg_pedals_known = SDL_TRUE;
++        SDL_Log("lg4ff: FFG first report size %d: %02x %02x %02x %02x %02x %02x %02x (pedal rest %d/%d, inverted %d/%d)",
++                size, raw[0], raw[1], raw[2], raw[3], raw[4], raw[5], raw[6],
++                raw[FFG_THROTTLE_BYTE], raw[FFG_BRAKE_BYTE], ctx->ffg_invert[0], ctx->ffg_invert[1]);
++    } else if ((raw[1] & 0xfc) != (ctx->ffg_last_raw[1] & 0xfc) ||
++               SDL_memcmp(raw + 2, ctx->ffg_last_raw + 2, sizeof(raw) - 2) != 0) {
++        /* Steering alone (byte 0, low bits of byte 1) would flood the log */
++        SDL_Log("lg4ff: FFG raw %02x %02x %02x %02x %02x %02x %02x steer %d",
++                raw[0], raw[1], raw[2], raw[3], raw[4], raw[5], raw[6], raw[0] | ((raw[1] & 0x03) << 8));
++    }
++    SDL_memcpy(ctx->ffg_last_raw, raw, sizeof(raw));
++
++    buttons = raw[1] >> 2;
++    if (!ctx->have_report || buttons != ctx->last_buttons) {
++        Uint32 changed = buttons ^ ctx->last_buttons;
++#define B(bit) ((buttons & (1u << (bit))) ? SDL_PRESSED : SDL_RELEASED)
++        for (i = 0; i < FFG_NUM_BUTTONS; ++i) {
++            if (changed & (1u << i)) {
++                SDL_Log("lg4ff: FFG button %d %s", i, (buttons & (1u << i)) ? "down" : "up");
++            }
++        }
++        SDL_PrivateJoystickButton(joystick, SDL_CONTROLLER_BUTTON_A, B(0));
++        SDL_PrivateJoystickButton(joystick, SDL_CONTROLLER_BUTTON_B, B(1));
++        SDL_PrivateJoystickButton(joystick, SDL_CONTROLLER_BUTTON_X, B(2));
++        SDL_PrivateJoystickButton(joystick, SDL_CONTROLLER_BUTTON_Y, B(3));
++#undef B
++        SDL_PrivateJoystickAxis(joystick, SDL_CONTROLLER_AXIS_RIGHTY,
++                                (buttons & (1u << FFG_PADDLE_UP)) ? SDL_MIN_SINT16 : (buttons & (1u << FFG_PADDLE_DOWN)) ? SDL_MAX_SINT16 : 0);
++        ctx->last_buttons = buttons;
++    }
++
++    steer10 = (Uint16)(raw[0] | ((raw[1] & 0x03) << 8));
++    SDL_PrivateJoystickAxis(joystick, SDL_CONTROLLER_AXIS_LEFTX, Lg4ff_Steering(ctx, (Uint16)((steer10 << 6) | (steer10 >> 4))));
++    SDL_PrivateJoystickAxis(joystick, SDL_CONTROLLER_AXIS_LEFTY, 0);
++    SDL_PrivateJoystickAxis(joystick, SDL_CONTROLLER_AXIS_RIGHTX, 0);
++    SDL_PrivateJoystickAxis(joystick, SDL_CONTROLLER_AXIS_TRIGGERRIGHT, Lg4ff_FfgPedal(ctx, 0, raw[FFG_THROTTLE_BYTE]));
++    SDL_PrivateJoystickAxis(joystick, SDL_CONTROLLER_AXIS_TRIGGERLEFT, Lg4ff_FfgPedal(ctx, 1, raw[FFG_BRAKE_BYTE]));
++    ctx->have_report = SDL_TRUE;
++}
++
 +static void HIDAPI_DriverLg4ff_HandleReport(SDL_Joystick *joystick, SDL_DriverLg4ff_Context *ctx, const Uint8 *data, int size)
 +{
 +    Uint32 buttons;
@@ -545,7 +646,9 @@ index 000000000..2bdc43a5d
 +    }
 +
 +    while ((size = SDL_hid_read_timeout(device->dev, data, sizeof(data), 0)) > 0) {
-+        if (joystick) {
++        if (joystick && ctx->ffg) {
++            HIDAPI_DriverLg4ff_HandleFfgReport(joystick, ctx, data, size);
++        } else if (joystick) {
 +            HIDAPI_DriverLg4ff_HandleReport(joystick, ctx, data, size);
 +        }
 +    }
@@ -609,7 +712,7 @@ index 000000000..2bdc43a5d
 +
 +#endif /* SDL_JOYSTICK_HIDAPI */
 diff --git a/src/joystick/hidapi/SDL_hidapijoystick.c b/src/joystick/hidapi/SDL_hidapijoystick.c
-index 7bc52305e..f1577a0a3 100644
+index 7bc5230..f1577a0 100644
 --- a/src/joystick/hidapi/SDL_hidapijoystick.c
 +++ b/src/joystick/hidapi/SDL_hidapijoystick.c
 @@ -46,6 +46,9 @@ struct joystick_hwdata
@@ -623,7 +726,7 @@ index 7bc52305e..f1577a0a3 100644
      &SDL_HIDAPI_DriverGameCube,
  #endif
 diff --git a/src/joystick/hidapi/SDL_hidapijoystick_c.h b/src/joystick/hidapi/SDL_hidapijoystick_c.h
-index a46151594..86e2ec461 100644
+index a461515..86e2ec4 100644
 --- a/src/joystick/hidapi/SDL_hidapijoystick_c.h
 +++ b/src/joystick/hidapi/SDL_hidapijoystick_c.h
 @@ -38,6 +38,7 @@

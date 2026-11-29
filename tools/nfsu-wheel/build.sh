@@ -1,8 +1,11 @@
 #!/bin/bash
 # Builds the official NFSU-VR Quest APK (v0.6.0-preview.1) with our SDL2: lg4ff HIDAPI driver for the
-# Logitech G29 / G923 (PS/PC), patches/sdl2-g923-lg4ff.diff on SDL release-2.32.10 (the official build's
-# SDL), plus the importer change that also accepts one known default.xbe variant (patch_importer.py).
-# Only lib/arm64-v8a/libSDL2.so and classes4.dex change; every other APK entry stays byte-identical.
+# Logitech G29 / G923 (PS/PC) and WingMan Formula Force GP, patches/sdl2-g923-lg4ff.diff on SDL
+# release-2.32.10 (the official build's SDL), plus two smali changes: the importer also accepts one known
+# default.xbe variant (patch_importer.py, classes4.dex) and SDL's HIDDeviceUSB opens HID devices without an
+# interrupt OUT endpoint (patch_hid_usb.py, classes3.dex).
+# Only lib/arm64-v8a/libSDL2.so, classes3.dex and classes4.dex change; every other APK entry stays
+# byte-identical.
 # Output: build/wheel/NFSU-VR-wheel.apk, signed with ~/.android/wheelvr-debug.keystore (not the official
 # certificate: an installed official APK has to be uninstalled first, which removes its imported data).
 # Run it through ~/orca/projects/mac-build-lock.sh.
@@ -50,16 +53,17 @@ echo "== decode APK and patch importer"
 rm -rf "$W/apk"
 apktool d -f -o "$W/apk" "$SRC_APK" >/dev/null
 python3 "$ROOT/tools/nfsu-wheel/patch_importer.py" "$W/apk/smali_classes4/org/nfsu1/quest/GameDataImporter.smali"
+python3 "$ROOT/tools/nfsu-wheel/patch_hid_usb.py" "$W/apk/smali_classes3/org/libsdl/app/HIDDeviceUSB.smali"
 
-echo "== swap libSDL2.so and classes4.dex"
-# apktool rebuilds only to get the patched classes4.dex; the original APK keeps everything else
+echo "== swap libSDL2.so, classes3.dex and classes4.dex"
+# apktool rebuilds only to get the patched dex files; the original APK keeps everything else
 apktool b -o "$W/apktool.apk" "$W/apk" >/dev/null
 rm -rf "$W/stage" && mkdir -p "$W/stage/lib/arm64-v8a"
-unzip -q -o "$W/apktool.apk" classes4.dex -d "$W/stage"
+unzip -q -o "$W/apktool.apk" classes3.dex classes4.dex -d "$W/stage"
 "$LLVM/llvm-strip" --strip-unneeded -o "$W/stage/lib/arm64-v8a/libSDL2.so" "$SDL2/build-android/libSDL2.so"
 cp "$SRC_APK" "$W/unsigned.apk"
-zip -q -d "$W/unsigned.apk" 'META-INF/*' classes4.dex lib/arm64-v8a/libSDL2.so
-(cd "$W/stage" && zip -q -X "$W/unsigned.apk" classes4.dex && zip -q -X -0 "$W/unsigned.apk" lib/arm64-v8a/libSDL2.so)
+zip -q -d "$W/unsigned.apk" 'META-INF/*' classes3.dex classes4.dex lib/arm64-v8a/libSDL2.so
+(cd "$W/stage" && zip -q -X "$W/unsigned.apk" classes3.dex classes4.dex && zip -q -X -0 "$W/unsigned.apk" lib/arm64-v8a/libSDL2.so)
 
 echo "== align and sign"
 rm -f "$W/aligned.apk"
