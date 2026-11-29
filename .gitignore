@@ -98,3 +98,4 @@ dist/
 *.p12
 *.pfx
 *.log
+/game

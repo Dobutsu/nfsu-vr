@@ -26,7 +26,7 @@ def main():
         ('OpenXR JsonCpp', ROOT / 'build/deps/OpenXR-SDK/src/external/jsoncpp/LICENSE'),
         ('OpenXR jnipp', ROOT / 'build/deps/OpenXR-SDK/src/external/jnipp/LICENSE'),
         ('glslang', ROOT / 'build/deps/glslang/LICENSE.txt'),
-        ('LLVM / Android C++ runtime', args.ndk / 'toolchains/llvm/prebuilt/windows-x86_64/NOTICE'),
+        ('LLVM / Android C++ runtime', next((args.ndk / 'toolchains/llvm/prebuilt').glob('*/NOTICE'))),
     ]
     blocks = [
         'Need For Speed Underground VR - Native runtime notices\n\n'

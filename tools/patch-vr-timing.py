@@ -7,11 +7,11 @@ Non-OpenXR builds compile the unmodified expressions. No retail bytes are
 stored here or patched on disk. Unknown executable revisions are rejected.
 """
 import argparse
-import hashlib
 import re
 from pathlib import Path
 
-TITLE_SHA = "f4b3dc578fa38abb59961c0c1c692f28514b2ca8bfbd43854c726a1636b34b22"
+from xbe_identity import check as check_code
+
 
 
 def function(source, name):
@@ -20,7 +20,7 @@ def function(source, name):
 
 
 def patch(directory, xbe, fixtures=None):
-    if hashlib.sha256(xbe.read_bytes()).hexdigest() != TITLE_SHA:
+    if not check_code(xbe.read_bytes())[0]:
         raise ValueError("VR timing hooks require the supported Xbox NTSC-U executable")
     manual = (Path(__file__).resolve().parents[1] / "src/recomp_manual.c").read_text()
     names = set(re.findall(r"^extern void (sub_[0-9A-F]{8})_gen\(void\);", manual, re.M))

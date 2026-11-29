@@ -8,10 +8,11 @@ import struct
 import sys
 import zlib
 
+from xbe_identity import check as check_code
+
 ROOT = Path(__file__).resolve().parents[1]
 TITLE_ID = 0x45410047
 ENTRY = 0x00164356  # src/main.c and the fixed-address manual overrides
-XBE_SHA256 = 'f4b3dc578fa38abb59961c0c1c692f28514b2ca8bfbd43854c726a1636b34b22'
 
 
 class InputError(ValueError):
@@ -101,10 +102,12 @@ def check_xbe(data):
         raise InputError("This port requires the NTSC-U Xbox executable (North America region).", details)
     if entry != ENTRY or not entry_present:
         raise InputError(f"Unsupported XBE layout: entry 0x{entry:08X}, expected 0x{ENTRY:08X}.", details)
-    if details['sha256'] != XBE_SHA256:
-        raise InputError('Unsupported executable revision: SHA-256 does not match the verified NTSC-U address map.', details)
+    code_ok, code_reason = check_code(data)
+    if not code_ok:
+        raise InputError('Unsupported executable revision: ' + code_reason +
+                         '. Try tools/xbe_identity.py --restore for HDD-patched copies.', details)
     return {**details, "ok": True,
-            "validation": "title, region, entry, section bounds and exact executable SHA-256"}
+            "validation": "title, region, entry, section bounds and " + code_reason}
 
 
 def inspect(path):
