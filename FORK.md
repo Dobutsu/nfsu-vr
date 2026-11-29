@@ -21,7 +21,7 @@
 | Релиз с рулём `v0.6.0-wheel.1` (pre-release, 2026-11-29) | [Dobutsu/nfsu-vr releases](https://github.com/Dobutsu/nfsu-vr/releases/tag/v0.6.0-wheel.1), тег на `49d3664`, APK = установленный на шлеме 24.11 (`build/wheel/NFSU-VR-wheel-2026-11-24-installed.apk`, sha256 `782e17f4…`) | опубликован, пост в Telegram - черновик в Избранном |
 
 Проверено в игре через сборку `tools/nfsu-wheel`: руль с компенсацией 24 % deadzone, ограничение поворота по
-настройке игры (900°), педали, лепестки, кнопки, Options/Share, камера на R3.
+настройке игры (900°), педали, лепестки, кнопки, Options/Share, камера на R3, вибрация игры трясёт руль (rumble -> constant force), автоцентровка.
 Раскладка (нумерация G29): 0 Cross, 1 Square, 2 Circle, 3 Triangle, 4 правый лепесток, 5 левый, 6 R2, 7 L2,
 8 Share, 9 Options, 10 R3, 11 L3, 19 плюс, 20 минус, 23 Enter, 24 PS.
 
