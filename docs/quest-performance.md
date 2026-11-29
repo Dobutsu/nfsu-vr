@@ -112,6 +112,7 @@ Swapchain у Quest RGBA8 sRGB, игра рисует BGRA UNORM, поэтому 
 ```sh
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell am broadcast -a com.oculus.vrpowermanager.prox_close    # игра работает без человека в шлеме
+adb shell setprop debug.oculus.guardian_pause 1                    # без гардиана (сетки и окна «Finding position»), до перезагрузки
 printf 'RECOMP_PAD_CMD=padcmd\nNFSU2_VR_GPU_PROFILE=1\n' > quest-env.txt   # =2: CSV по проходам
 adb push quest-env.txt /data/local/tmp/ && adb shell run-as org.nfsu1.quest cp /data/local/tmp/quest-env.txt files/
 adb shell ovrgpuprofiler -e org.nfsu1.quest                         # только для трассы -t, до запуска игры
