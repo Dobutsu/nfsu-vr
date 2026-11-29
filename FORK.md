@@ -18,6 +18,7 @@
 | Патч официального APK v0.6.0: `libSDL2.so` + импортёр | `tools/nfsu-wheel/build.sh` → `build/wheel/NFSU-VR-wheel.apk` | то же |
 | Интеграция `lg4ff-hid` на стороне игры | ветка `usb-racing-wheel`, PR [DR-89/nfsu-vr#2](https://github.com/DR-89/nfsu-vr/pull/2) | собирается, юнит-тест проходит, на шлеме не запускалась |
 | Официальные APK (0.3.0, 0.6.0) и `game-manifest.json` | `build/release/` (не в git) | |
+| Релиз с рулём `v0.6.0-wheel.1` (pre-release, 2026-11-29) | [Dobutsu/nfsu-vr releases](https://github.com/Dobutsu/nfsu-vr/releases/tag/v0.6.0-wheel.1), тег на `49d3664`, APK = установленный на шлеме 24.11 (`build/wheel/NFSU-VR-wheel-2026-11-24-installed.apk`, sha256 `782e17f4…`) | опубликован, пост в Telegram - черновик в Избранном |
 
 Проверено в игре через сборку `tools/nfsu-wheel`: руль с компенсацией 24 % deadzone, ограничение поворота по
 настройке игры (900°), педали, лепестки, кнопки, Options/Share, камера на R3.
