@@ -11,7 +11,19 @@ VkPhysicalDevice quest_xr_vk_physical(VkInstance);
 VkResult quest_xr_vk_device(VkPhysicalDevice, const VkDeviceCreateInfo *, VkDevice *);
 int quest_xr_start(VkInstance, VkPhysicalDevice, VkDevice, uint32_t);
 int quest_xr_begin(void);
-void quest_xr_copy(VkCommandBuffer, VkImage left, VkImage right, uint32_t width, uint32_t height, int stereo, int menu, uint32_t source_layers);
+/* An acquired swapchain image as a colour attachment. decode_srgb: the view
+ * is sRGB, so display-encoded guest bytes must be decoded in the shader. */
+typedef struct {
+    VkImageView view;
+    VkFormat format;
+    uint32_t width, height;
+    int decode_srgb;
+} QuestXrTarget;
+/* Draws eye (0/1; 0 for the menu quad) into the target and leaves it in
+ * COLOR_ATTACHMENT_OPTIMAL. Returns 0 to fall back to blit + copy. */
+typedef int (*QuestXrDraw)(VkCommandBuffer, const QuestXrTarget *, uint32_t eye, void *user);
+void quest_xr_copy(VkCommandBuffer, VkImage left, VkImage right, uint32_t width, uint32_t height, int stereo, int menu, uint32_t source_layers,
+                   QuestXrDraw draw, void *user);
 /* Call on the queue-owning render thread after vkQueueSubmit. OpenXR orders
  * its compositor use after that submission; no CPU fence wait is required. */
 void quest_xr_end(void);

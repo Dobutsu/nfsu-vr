@@ -68,6 +68,10 @@ typedef struct {
     int acquired;
     VkFormat format;
     QuestColorTransfer color_transfer;
+    int mutable_format;        /* created with XR_SWAPCHAIN_USAGE_MUTABLE_FORMAT_BIT */
+    VkImageView *views;        /* per image, for the renderer's full-screen draw */
+    VkFormat view_format;
+    int view_decode;           /* views are sRGB: the draw decodes the guest's bytes */
 } QuestSwapchain;
 static QuestSwapchain eyes[2], cinema;
 static PFN_xrCreateVulkanInstanceKHR create_vk_instance;
@@ -742,10 +746,21 @@ VkResult quest_xr_vk_device(VkPhysicalDevice pd, const VkDeviceCreateInfo *ci, V
 static int create_swapchain(QuestSwapchain *out, int64_t format, uint32_t width, uint32_t height)
 {
     XrSwapchainCreateInfo sc = {XR_TYPE_SWAPCHAIN_CREATE_INFO};
+    /* MUTABLE_FORMAT lets the renderer write the guest's display-encoded
+     * bytes through a UNORM view of the sRGB image (no re-encoding). */
+    const char *mutable_option = getenv("NFSU2_VR_XR_MUTABLE");
     sc.usageFlags = XR_SWAPCHAIN_USAGE_TRANSFER_DST_BIT | XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT;
+    if (!mutable_option || *mutable_option != '0') sc.usageFlags |= XR_SWAPCHAIN_USAGE_MUTABLE_FORMAT_BIT;
     sc.format = format; sc.width = width; sc.height = height;
     sc.sampleCount = 1; sc.faceCount = 1; sc.arraySize = 1; sc.mipCount = 1;
-    if (!XR_OK(xrCreateSwapchain(session, &sc, &out->handle))) return 0;
+    out->mutable_format = (sc.usageFlags & XR_SWAPCHAIN_USAGE_MUTABLE_FORMAT_BIT) != 0;
+    if (out->mutable_format && xrCreateSwapchain(session, &sc, &out->handle) != XR_SUCCESS) {
+        fprintf(stderr, "[XR] mutable-format swapchain refused; sRGB views with shader decode\n");
+        sc.usageFlags &= ~(XrSwapchainUsageFlags)XR_SWAPCHAIN_USAGE_MUTABLE_FORMAT_BIT;
+        out->mutable_format = 0;
+        out->handle = XR_NULL_HANDLE;
+    }
+    if (!out->handle && !XR_OK(xrCreateSwapchain(session, &sc, &out->handle))) return 0;
     out->width = width; out->height = height; out->format = (VkFormat)format;
     if (!XR_OK(xrEnumerateSwapchainImages(out->handle, 0, &out->count, NULL))) return 0;
     out->images = calloc(out->count, sizeof *out->images);
@@ -754,6 +769,30 @@ static int create_swapchain(QuestSwapchain *out, int64_t format, uint32_t width,
     uint32_t count;
     return XR_OK(xrEnumerateSwapchainImages(out->handle, out->count, &count,
                 (XrSwapchainImageBaseHeader *)out->images));
+}
+
+/* Colour views of every swapchain image for quest_xr_copy's draw callback.
+ * Without them (or on failure) the blit + copy path stays in use. */
+static void create_swapchain_views(QuestSwapchain *out)
+{
+    VkFormat unorm = out->format == VK_FORMAT_B8G8R8A8_SRGB ? VK_FORMAT_B8G8R8A8_UNORM : VK_FORMAT_R8G8B8A8_UNORM;
+    out->view_format = out->mutable_format ? unorm : out->format;
+    out->view_decode = !out->mutable_format;
+    out->views = calloc(out->count, sizeof *out->views);
+    if (!out->views) return;
+    for (uint32_t i = 0; i < out->count; ++i) {
+        VkImageViewCreateInfo vi = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
+        vi.image = out->images[i].image;
+        vi.viewType = VK_IMAGE_VIEW_TYPE_2D;
+        vi.format = out->view_format;
+        vi.subresourceRange = (VkImageSubresourceRange){VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+        if (vkCreateImageView(device, &vi, NULL, &out->views[i]) != VK_SUCCESS) {
+            fprintf(stderr, "[XR] swapchain image view failed; blit path\n");
+            for (uint32_t j = 0; j < i; ++j) vkDestroyImageView(device, out->views[j], NULL);
+            free(out->views); out->views = NULL;
+            return;
+        }
+    }
 }
 
 int quest_xr_start(VkInstance vk, VkPhysicalDevice pd, VkDevice dev, uint32_t family)
@@ -832,6 +871,7 @@ int quest_xr_start(VkInstance vk, VkPhysicalDevice pd, VkDevice dev, uint32_t fa
             else fprintf(stderr,"[VR settings] %ux%u exceeds runtime limit; using %ux%u\n",w,h,width,height);
         }
         if (!create_swapchain(&eyes[eye], format, width, height)) return 0;
+        create_swapchain_views(&eyes[eye]);
         views[eye].type = XR_TYPE_VIEW;
         fprintf(stderr, "[XR] eye %d: %ux%u, %u images\n", eye, eyes[eye].width, eyes[eye].height, eyes[eye].count);
     }
@@ -845,6 +885,10 @@ int quest_xr_start(VkInstance vk, VkPhysicalDevice pd, VkDevice dev, uint32_t fa
     if (unit > properties.graphicsProperties.maxSwapchainImageHeight / 3)
         unit = properties.graphicsProperties.maxSwapchainImageHeight / 3;
     if (!unit || !create_swapchain(&cinema, format, unit * 4, unit * 3)) return 0;
+    create_swapchain_views(&cinema);
+    fprintf(stderr, "[XR] swapchain views: %s%s\n",
+        eyes[0].views ? (eyes[0].view_decode ? "sRGB (shader decode)" : "UNORM over sRGB (mutable format)") : "none",
+        eyes[0].views ? "" : ", blit + copy");
     fprintf(stderr, "[XR] cinema: %ux%u; menu quad 4.8x3.6 m at 3 m\n", cinema.width, cinema.height);
     if(!vr_panel_initialize(pd,format))fprintf(stderr,"[XR] VR settings panel could not be created\n");
     return 1;
@@ -1332,6 +1376,9 @@ static void setup_refresh_rate(void)
         float *rates=calloc(count,sizeof *rates);
         if (rates && XR_OK(enumerate_rates(session,count,&count,rates))) {
             int supported=0;
+            fprintf(stderr,"[XR] display refresh rates:");
+            for(uint32_t i=0;i<count;++i) fprintf(stderr," %.0f",rates[i]);
+            fprintf(stderr," Hz\n");
             for(uint32_t i=0;i<count;++i) if(fabsf(rates[i]-requested)<0.01f) supported=1;
             if(supported) XR_OK(request_rate(session,requested));
             else fprintf(stderr,"[XR] %.0f Hz is not listed by the runtime\n",requested);
@@ -1488,23 +1535,37 @@ void quest_xr_menu_extent(uint32_t *width,uint32_t *height)
     *width=cinema.width; *height=cinema.height;
 }
 
-void quest_xr_copy(VkCommandBuffer cb,VkImage left,VkImage right,uint32_t width,uint32_t height,int stereo,int menu,uint32_t source_layers)
+void quest_xr_copy(VkCommandBuffer cb,VkImage left,VkImage right,uint32_t width,uint32_t height,int stereo,int menu,uint32_t source_layers,
+                   QuestXrDraw draw,void *user)
 {
+    static int draw_option=-1;
+    if(draw_option<0) {
+        const char *e=getenv("NFSU2_VR_XR_DRAW");
+        draw_option=!(e && *e=='0');
+        fprintf(stderr,"[XR] eye presentation: %s\n",draw_option?"full-screen draw":"blit + copy");
+    }
     stereo_frame=stereo; menu_frame=menu;
     if(!begun || !visible || !tracked || !left) return;
     for(int eye=0;eye<(stereo?2:1);++eye) {
         QuestSwapchain *target=stereo?&eyes[eye]:&cinema;
+        int drawn=0;
+        XrSwapchainImageAcquireInfo acq={XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
+        if(!XR_OK(xrAcquireSwapchainImage(target->handle,&acq,&target->index))) return;
+        target->acquired=1;
+        XrSwapchainImageWaitInfo wait={XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO}; wait.timeout=XR_INFINITE_DURATION;
+        if(!XR_OK(xrWaitSwapchainImage(target->handle,&wait))) return;
+        if(draw_option && draw && target->views) {
+            QuestXrTarget t={target->views[target->index],target->view_format,
+                             target->width,target->height,target->view_decode};
+            drawn=draw(cb,&t,(uint32_t)eye,user);
+        }
+        if(drawn) continue;   /* the draw leaves the image in COLOR_ATTACHMENT_OPTIMAL */
         VkResult color_result=quest_color_prepare(color_physical,device,&target->color_transfer,
             target->format,width,height,target->width,target->height);
         if(color_result!=VK_SUCCESS) {
             fprintf(stderr,"[XR] Color transfer allocation failed: %d\n",color_result);
             visible=0;return; /* Never submit an uninitialized eye image. */
         }
-        XrSwapchainImageAcquireInfo acq={XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
-        if(!XR_OK(xrAcquireSwapchainImage(target->handle,&acq,&target->index))) return;
-        target->acquired=1;
-        XrSwapchainImageWaitInfo wait={XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO}; wait.timeout=XR_INFINITE_DURATION;
-        if(!XR_OK(xrWaitSwapchainImage(target->handle,&wait))) return;
         VkImage image=target->images[target->index].image;
         VkImageMemoryBarrier barrier={VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};
         barrier.srcQueueFamilyIndex=barrier.dstQueueFamilyIndex=VK_QUEUE_FAMILY_IGNORED;

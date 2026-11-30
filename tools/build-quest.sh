@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 # macOS/Linux counterpart of tools/build-quest.ps1: Quest APK from gen/ (tools/regen.py game) and game/default.xbe.
-#   tools/build-quest.sh [--jobs N] [--keystore <file>]
+#   tools/build-quest.sh [--jobs N] [--keystore <file>] [--sdl <libSDL2.so>]
 # Needs: Android SDK (platform 35, build-tools 35.0.0), NDK 29.0.14206865, JDK 17, cmake, ninja, git, python3 venv
 # in .venv with tools/requirements-recomp.txt. Gradle 8.11.1 is fetched into build/tools (AGP 8.7 rejects Gradle 9).
 # --keystore re-signs the APK (store and key password "android"), so it can replace an install signed with that key.
+# --sdl packs that libSDL2.so instead of the stock build, e.g. the G923 one from tools/nfsu-wheel/build.sh
+# (build/wheel/SDL2/build-android/libSDL2.so, same SDL revision as quest/dependencies.json).
 # Output: quest/app/build/outputs/apk/debug/app-debug.apk
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 jobs="$(sysctl -n hw.ncpu 2>/dev/null || nproc)"
 keystore=""
+sdl=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --jobs) jobs="$2"; shift 2 ;;
         --keystore) keystore="$2"; shift 2 ;;
+        --sdl) sdl="$2"; shift 2 ;;
         *) echo "unknown option $1" >&2; exit 2 ;;
     esac
 done
@@ -90,7 +94,13 @@ mkdir -p "$jni"
 cp "$build/libnfsu1_quest.so" "$jni/"
 # Keep an unstripped copy for simpleperf/addr2line symbols.
 cp "$build/libnfsu1_quest.so" "$repo/build/libnfsu1_quest.unstripped.so"
-cp "$build/SDL/libSDL2.so" "$jni/"
+if [ -n "$sdl" ]; then
+    [ -f "$sdl" ] || { echo "--sdl: $sdl not found" >&2; exit 1; }
+    cp "$sdl" "$jni/libSDL2.so"
+    echo "libSDL2.so from $sdl"
+else
+    cp "$build/SDL/libSDL2.so" "$jni/"
+fi
 cp "$build/openxr/src/loader/libopenxr_loader.so" "$jni/"
 cp "$ndk/toolchains/llvm/prebuilt/$host/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so" "$jni/"
 "$ndkbin/llvm-strip" --strip-unneeded "$jni/libnfsu1_quest.so"

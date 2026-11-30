@@ -1005,7 +1005,7 @@ static void image_to_general(VkImage img, VkImageAspectFlags aspect)
     b.srcQueueFamilyIndex = b.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
     b.image = img;
     b.subresourceRange.aspectMask = aspect;
-    b.subresourceRange.levelCount = 1;
+    b.subresourceRange.levelCount = VK_REMAINING_MIP_LEVELS;
     b.subresourceRange.layerCount = VK_REMAINING_ARRAY_LAYERS;
     vkCmdPipelineBarrier(s_cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
                          VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, NULL, 0, NULL, 1, &b);
@@ -1013,9 +1013,9 @@ static void image_to_general(VkImage img, VkImageAspectFlags aspect)
 
 /* Multiview uses array views even for one-layer sampled textures, so the
  * same shader can sample a static texture or the matching eye of a target. */
-static int make_image_n(uint32_t w, uint32_t h, uint32_t layers, VkFormat fmt,
-                        VkImageUsageFlags usage, VkImageAspectFlags aspect,
-                        VkImage *img, VkImageView *view, VkDeviceMemory *mem)
+static int make_image_nl(uint32_t w, uint32_t h, uint32_t layers, uint32_t levels, VkFormat fmt,
+                         VkImageUsageFlags usage, VkImageAspectFlags aspect,
+                         VkImage *img, VkImageView *view, VkDeviceMemory *mem)
 {
     VkImageCreateInfo ci = { VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
     VkImageViewCreateInfo vi = { VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO };
@@ -1026,7 +1026,7 @@ static int make_image_n(uint32_t w, uint32_t h, uint32_t layers, VkFormat fmt,
     ci.extent.width = w;
     ci.extent.height = h;
     ci.extent.depth = 1;
-    ci.mipLevels = 1;
+    ci.mipLevels = levels ? levels : 1;
     ci.arrayLayers = layers;
     if (layers == 6)
         ci.flags = VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
@@ -1049,7 +1049,7 @@ static int make_image_n(uint32_t w, uint32_t h, uint32_t layers, VkFormat fmt,
         s_multiview ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D;
     vi.format = fmt;
     vi.subresourceRange.aspectMask = aspect & ~VK_IMAGE_ASPECT_STENCIL_BIT;
-    vi.subresourceRange.levelCount = 1;
+    vi.subresourceRange.levelCount = ci.mipLevels;
     vi.subresourceRange.layerCount = layers;
     if (aspect & VK_IMAGE_ASPECT_DEPTH_BIT)
         vi.subresourceRange.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT;
@@ -1061,6 +1061,13 @@ static int make_image_n(uint32_t w, uint32_t h, uint32_t layers, VkFormat fmt,
     }
     image_to_general(*img, aspect);
     return 1;
+}
+
+static int make_image_n(uint32_t w, uint32_t h, uint32_t layers, VkFormat fmt,
+                        VkImageUsageFlags usage, VkImageAspectFlags aspect,
+                        VkImage *img, VkImageView *view, VkDeviceMemory *mem)
+{
+    return make_image_nl(w, h, layers, 1, fmt, usage, aspect, img, view, mem);
 }
 
 static int make_image(uint32_t w, uint32_t h, VkFormat fmt, VkImageUsageFlags usage,
@@ -1463,10 +1470,24 @@ static VkSurf *target(const Nv2aSurface *sf, uint32_t zeta_va, VkDepthBuf **dout
 typedef struct {
     uint32_t va, color, w, h, pitch, hash, bytes;
     uint32_t face;              /* cube map: bytes per face; 0 = 2D */
+    uint32_t levels;            /* mip levels in the image */
     VkImage image; VkImageView view; VkDeviceMemory mem;
     VkFormat fmt;
     uint32_t used, checked;
 } VkTex;
+
+/* Mip chains (ported from nv2a_vk.c 2026-10-09, CPU-built here): the VR
+ * renderer used to sample level 0 only, so the far road shimmered. A
+ * texture whose SET_TEXTURE_FORMAT [19:16] has more than one level gets
+ * them: DXT with the title's own levels (they follow level 0), decoded
+ * formats with a 2x2 box filter on the CPU (no vkCmdBlitImage: on Adreno
+ * blits cost driver allocations, see quest_xr_present_vk.inc). Samplers
+ * with a *_MIPMAP_* min filter become trilinear, plus anisotropy.
+ *   RECOMP_VK_MIPS=0       level 0 only (the old look)
+ *   RECOMP_VK_ANISO=<n>    anisotropy of mipmapped textures (default 8, 1 = off)
+ *   RECOMP_VK_LOD_BIAS=<b> their mip bias (default 0) */
+static int   s_mips = 1;
+static float s_aniso = 8.0f, s_lod_bias = 0.0f;
 
 #ifdef NFSU2_PCVR
 #define VK_MAX_TEX 2048
@@ -1703,29 +1724,92 @@ static void tex_account(VkTex *t, uint32_t bytes)
     }
 }
 
-/* Copy `bytes` at `src` (row length `row_texels`, 0 = tight) into the image. */
-static void tex_upload(VkTex *t, const void *src, uint32_t bytes, uint32_t row_texels,
-                       uint32_t layer)
+/* Copy `bytes` at `src` (row length `row_texels`, 0 = tight) into the image.
+ * levels > 1: src holds that many tight mip levels one after another
+ * (each tex_bytes of its size), all copied with one command. */
+static void tex_upload_levels(VkTex *t, const void *src, uint32_t bytes, uint32_t row_texels,
+                              uint32_t layer, uint32_t levels)
 {
     void *dst;
     VkDeviceSize at = ring_alloc(bytes, 16, &dst);
-    VkBufferImageCopy rg;
+    VkBufferImageCopy rg[16];
+    uint32_t l, lw = t->w, lh = t->h;
 
     if (!dst)
         return;
+    if (!levels || levels > 16)
+        levels = 1;
     memcpy(dst, src, bytes);
     end_rendering();
     barrier_all();
-    memset(&rg, 0, sizeof rg);
-    rg.bufferOffset = at;
-    rg.bufferRowLength = row_texels;
-    rg.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    rg.imageSubresource.baseArrayLayer = layer;
-    rg.imageSubresource.layerCount = 1;
-    rg.imageExtent.width = t->w;
-    rg.imageExtent.height = t->h;
-    rg.imageExtent.depth = 1;
-    vkCmdCopyBufferToImage(s_cb, s_f->ring, t->image, VK_IMAGE_LAYOUT_GENERAL, 1, &rg);
+    memset(rg, 0, sizeof rg);
+    for (l = 0; l < levels; l++) {
+        rg[l].bufferOffset = at;
+        rg[l].bufferRowLength = l ? 0 : row_texels;
+        rg[l].imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        rg[l].imageSubresource.mipLevel = l;
+        rg[l].imageSubresource.baseArrayLayer = layer;
+        rg[l].imageSubresource.layerCount = 1;
+        rg[l].imageExtent.width = lw;
+        rg[l].imageExtent.height = lh;
+        rg[l].imageExtent.depth = 1;
+        at += t->fmt == VK_FORMAT_B8G8R8A8_UNORM ? (VkDeviceSize)lw * lh * 4
+                                                 : tex_bytes(t->color, lw, lh, 0);
+        lw = lw > 1 ? lw / 2 : 1;
+        lh = lh > 1 ? lh / 2 : 1;
+    }
+    vkCmdCopyBufferToImage(s_cb, s_f->ring, t->image, VK_IMAGE_LAYOUT_GENERAL, levels, rg);
+}
+
+static void tex_upload(VkTex *t, const void *src, uint32_t bytes, uint32_t row_texels,
+                       uint32_t layer)
+{
+    tex_upload_levels(t, src, bytes, row_texels, layer, 1);
+}
+
+static uint32_t full_levels(uint32_t w, uint32_t h)
+{
+    uint32_t n = 1;
+    while ((w > h ? w : h) >> n) n++;
+    return n;
+}
+
+/* Bytes of a decoded (B8G8R8A8) chain of `levels` from w x h. */
+static size_t chain_texels(uint32_t w, uint32_t h, uint32_t levels)
+{
+    size_t n = 0;
+    while (levels--) {
+        n += (size_t)w * h;
+        w = w > 1 ? w / 2 : 1;
+        h = h > 1 ? h / 2 : 1;
+    }
+    return n;
+}
+
+/* Levels 1.. after level 0 in px: each texel the rounded mean of its 2x2
+ * (clamped at a 1-texel edge), per byte channel. */
+static void build_mips(uint32_t *px, uint32_t w, uint32_t h, uint32_t levels)
+{
+    uint32_t l;
+    for (l = 1; l < levels; l++) {
+        uint32_t nw = w > 1 ? w / 2 : 1, nh = h > 1 ? h / 2 : 1, x, y;
+        uint32_t *out = px + (size_t)w * h;
+        for (y = 0; y < nh; y++) {
+            const uint32_t *r0 = px + (size_t)(2 * y < h ? 2 * y : h - 1) * w;
+            const uint32_t *r1 = px + (size_t)(2 * y + 1 < h ? 2 * y + 1 : h - 1) * w;
+            for (x = 0; x < nw; x++) {
+                uint32_t x0 = 2 * x < w ? 2 * x : w - 1, x1 = 2 * x + 1 < w ? 2 * x + 1 : w - 1;
+                uint32_t a = r0[x0], b = r0[x1], c = r1[x0], d = r1[x1];
+                /* Even and odd bytes in two lanes, 10 bits of headroom each. */
+                uint32_t lo = (a & 0x00FF00FFu) + (b & 0x00FF00FFu) + (c & 0x00FF00FFu) +
+                              (d & 0x00FF00FFu) + 0x00020002u;
+                uint32_t hi = ((a >> 8) & 0x00FF00FFu) + ((b >> 8) & 0x00FF00FFu) +
+                              ((c >> 8) & 0x00FF00FFu) + ((d >> 8) & 0x00FF00FFu) + 0x00020002u;
+                out[(size_t)y * nw + x] = ((lo >> 2) & 0x00FF00FFu) | (((hi >> 2) & 0x00FF00FFu) << 8);
+            }
+        }
+        px = out; w = nw; h = nh;
+    }
 }
 
 /* Cube map faces follow each other, each with its mip chain, padded to 128
@@ -1752,8 +1836,15 @@ static void tex_fill(VkTex *t, uint32_t va, uint32_t layer)
     uint32_t color = t->color, w = t->w, h = t->h, pitch = t->pitch;
     Nv2aTexture nt;
 
-    if (t->fmt != VK_FORMAT_B8G8R8A8_UNORM) {              /* DXT as it is */
-        tex_upload(t, mem + va, tex_bytes(color, w, h, 0), 0, layer);
+    if (t->fmt != VK_FORMAT_B8G8R8A8_UNORM) {
+        /* DXT as it is, with the title's mip levels (they follow level 0). */
+        uint32_t l, lw = w, lh = h, n = 0;
+        for (l = 0; l < t->levels; l++) {
+            n += tex_bytes(color, lw, lh, 0);
+            lw = lw > 1 ? lw / 2 : 1;
+            lh = lh > 1 ? lh / 2 : 1;
+        }
+        tex_upload_levels(t, mem + va, n, 0, layer, t->levels);
         return;
     }
     if (color == 0x12 && pitch && !(pitch & 3) && pitch / 4 >= w) {
@@ -1761,9 +1852,9 @@ static void tex_fill(VkTex *t, uint32_t va, uint32_t layer)
         tex_upload(t, mem + va, pitch * (h - 1) + w * 4, pitch / 4, layer);
         return;
     }
-    if ((size_t)w * h > s_decode_cap) {
+    if (chain_texels(w, h, t->levels) > s_decode_cap) {
         free(s_decode);
-        s_decode_cap = (size_t)w * h;
+        s_decode_cap = chain_texels(w, h, t->levels);
         s_decode = (uint32_t *)malloc(s_decode_cap * 4);
     }
     if (!s_decode)
@@ -1794,12 +1885,18 @@ static void tex_fill(VkTex *t, uint32_t va, uint32_t layer)
                 LOGE("texture 0x%08X format 0x%02X not decodable\n", va, color);
         }
     }
+    if (t->levels > 1) {
+        build_mips(s_decode, w, h, t->levels);
+        tex_upload_levels(t, s_decode, (uint32_t)chain_texels(w, h, t->levels) * 4, 0, layer, t->levels);
+        return;
+    }
     tex_upload(t, s_decode, w * h * 4, 0, layer);
 }
 
-/* face: bytes per cube face (cube_face_bytes), 0 for a 2D texture. */
+/* face: bytes per cube face (cube_face_bytes), 0 for a 2D texture;
+ * levels: mip levels to sample (1 = none). */
 static VkImageView tex_get(uint32_t va, uint32_t color, uint32_t w, uint32_t h, uint32_t pitch,
-                           uint32_t face)
+                           uint32_t face, uint32_t levels)
 {
     VkTex *t = NULL, *victim = NULL;
     uint32_t i, hash;
@@ -1847,7 +1944,7 @@ static VkImageView tex_get(uint32_t va, uint32_t color, uint32_t w, uint32_t h, 
     if (s_have_bc && color == 0x0C) fmt = VK_FORMAT_BC1_RGBA_UNORM_BLOCK;
     if (s_have_bc && color == 0x0E) fmt = VK_FORMAT_BC2_UNORM_BLOCK;
     if (s_have_bc && color == 0x0F) fmt = VK_FORMAT_BC3_UNORM_BLOCK;
-    if (t && (t->fmt != fmt || t->pitch != pitch)) {
+    if (t && (t->fmt != fmt || t->pitch != pitch || t->levels != levels)) {
         tex_free(t);
         t = NULL;
     }
@@ -1861,10 +1958,10 @@ static VkImageView tex_get(uint32_t va, uint32_t color, uint32_t w, uint32_t h, 
         if (t->image)
             tex_free(t);
         t->va = va; t->color = color; t->w = w; t->h = h; t->pitch = pitch; t->fmt = fmt;
-        t->face = face;
+        t->face = face; t->levels = levels;
         VT("texture %08X fmt %02X %ux%u pitch %u%s\n", va, color, w, h, pitch,
            face ? " cube" : "");
-        if (!make_image_n(w, h, layers, fmt,
+        if (!make_image_nl(w, h, layers, levels, fmt,
                           VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
                           VK_IMAGE_ASPECT_COLOR_BIT, &t->image, &t->view, &t->mem)) {
             memset(t, 0, sizeof *t);
@@ -1890,6 +1987,8 @@ static VkImageView tex_get(uint32_t va, uint32_t color, uint32_t w, uint32_t h, 
     if(s_texture_profile) account_start=hz_now();
 #endif
     size = fmt != VK_FORMAT_B8G8R8A8_UNORM ? tex_bytes(color, w, h, 0) : w * h * 4;
+    if (levels > 1)
+        size += size / 3;                   /* the mip chain */
     tex_account(t, size * layers);
     if(s_hz_texs!=uploaded_before) {
         uint64_t end=hz_now();
@@ -2026,9 +2125,19 @@ static VkSampler sampler_get(uint32_t key)
     ci.minFilter = (key & 0x20000) ? VK_FILTER_NEAREST : VK_FILTER_LINEAR;
     ci.mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST;
     ci.maxLod = 0.0f;
+    if (key & 0x40000) {
+        /* The title's mipmapped filters, always trilinear (GPU time only). */
+        ci.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
+        ci.maxLod = VK_LOD_CLAMP_NONE;
+        ci.mipLodBias = s_lod_bias;
+        if (key >> 20) {
+            ci.anisotropyEnable = VK_TRUE;
+            ci.maxAnisotropy = (float)(key >> 20);
+        }
+    }
     ci.borderColor = VK_BORDER_COLOR_FLOAT_TRANSPARENT_BLACK;
     if (s_nsamplers == 64)
-        s_nsamplers = 0;                    /* never in practice: 4 x 4 x 4 keys */
+        s_nsamplers = 0;                    /* never in practice: 6 x 6 x 4 keys x mips */
     if (vkCreateSampler(s_dev, &ci, NULL, &s_samplers[s_nsamplers].s) != VK_SUCCESS)
         return VK_NULL_HANDLE;
     s_samplers[s_nsamplers].key = key;
@@ -2068,7 +2177,7 @@ static void bind_stage(const uint32_t *regs, int i, float scale[2], VkDescriptor
     uint32_t control0 = regs[base + 3];
     uint32_t format = regs[base + 1];
     uint32_t color = (format >> 8) & 0xFF;
-    uint32_t va, w, h, pitch = 0, addr, filter, key;
+    uint32_t va, w, h, pitch = 0, addr, filter, key, levels = 1, minf;
     VkSurf *rt;
 
     scale[0] = scale[1] = 1.0f;
@@ -2080,8 +2189,14 @@ static void bind_stage(const uint32_t *regs, int i, float scale[2], VkDescriptor
         return;
     va = s_batch->tex_va[i];
     if (tex_size_from_format(color)) {
+        uint32_t most;
         w = 1u << ((format >> 20) & 0xF);
         h = 1u << ((format >> 24) & 0xF);
+        /* SET_TEXTURE_FORMAT [19:16]: mip levels, down to 1x1 at most. */
+        most = full_levels(w, h);
+        levels = (format >> 16) & 0xF;
+        if (!levels || !s_mips) levels = 1;
+        if (levels > most) levels = most;
     } else {
         uint32_t rect = regs[base + 7];
         w = rect >> 16;
@@ -2106,7 +2221,7 @@ static void bind_stage(const uint32_t *regs, int i, float scale[2], VkDescriptor
             if (any) {
                 out->imageView = cube_from_surfaces(va, w, h, face, faces);
             } else {
-                out->imageView = tex_get(va, color, w, h, 0, face);
+                out->imageView = tex_get(va, color, w, h, 0, face, 1);
             }
         }
     } else if (rt) {
@@ -2114,13 +2229,20 @@ static void bind_stage(const uint32_t *regs, int i, float scale[2], VkDescriptor
         *sampled = rt;
         rt_scale(w, h, rt->w, rt->h, rt->aa_sx, rt->aa_sy, scale);
     } else {
-        out->imageView = tex_get(va, color, w, h, pitch, 0);
+        out->imageView = tex_get(va, color, w, h, pitch, 0, levels);
     }
     addr = regs[base + 2];
     filter = regs[base + 5];
     key = (addr & 0xF0F);
+    minf = (filter >> 16) & 0xFF;
     if (((filter >> 24) & 0xF) == 1) key |= 0x10000;
-    if (((filter >> 16) & 0xFF) == 1) key |= 0x20000;
+    if (minf == 1) key |= 0x20000;
+    /* MIN 3..6: the *_MIPMAP_* filters. */
+    if (levels > 1 && minf >= 3 && minf <= 6) {
+        key |= 0x40000;
+        if (s_aniso > 1.0f && !(key & 0x30000))
+            key |= (uint32_t)s_aniso << 20;     /* bits 20..24: anisotropy */
+    }
     out->sampler = sampler_get(key);
 }
 
@@ -3224,6 +3346,7 @@ static int create_swapchain(void)
 
 #ifdef NFSU2_OPENXR
 #include "quest_cockpit_vk.inc"
+#include "quest_xr_present_vk.inc"
 #endif
 
 static int initialize_renderer(void)
@@ -3389,6 +3512,25 @@ static int initialize_renderer(void)
     s_have_bc = have.textureCompressionBC;
     s_have_depth_clamp = have.depthClamp;
     {
+        const char *e = getenv("RECOMP_VK_MIPS");
+        s_mips = !(e && *e == '0');
+        e = getenv("RECOMP_VK_ANISO");
+        if (e) s_aniso = (float)atof(e);
+        e = getenv("RECOMP_VK_LOD_BIAS");
+        if (e) s_lod_bias = (float)atof(e);
+        if (s_lod_bias < -pp.limits.maxSamplerLodBias) s_lod_bias = -pp.limits.maxSamplerLodBias;
+        if (s_lod_bias > pp.limits.maxSamplerLodBias) s_lod_bias = pp.limits.maxSamplerLodBias;
+        if (!have.samplerAnisotropy || !s_mips || !(s_aniso > 1.0f))
+            s_aniso = 1.0f;
+        if (s_aniso > pp.limits.maxSamplerAnisotropy)
+            s_aniso = pp.limits.maxSamplerAnisotropy;
+        if (s_aniso > 16.0f)
+            s_aniso = 16.0f;
+        s_aniso = (float)(int)s_aniso;
+        LOGE("textures: mip chains %s, anisotropy %.0fx, LOD bias %.2f\n",
+             s_mips ? "on" : "off", s_aniso, s_lod_bias);
+    }
+    {
         VkFormatProperties fp;
         vkGetPhysicalDeviceFormatProperties(s_pd, VK_FORMAT_D24_UNORM_S8_UINT, &fp);
         if (!(fp.optimalTilingFeatures & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT))
@@ -3452,6 +3594,7 @@ static int initialize_renderer(void)
     f2.pNext = s_dynamic_rendering ? (void *)&f13 : (void *)&feds;
     f2.features.textureCompressionBC = s_have_bc ? VK_TRUE : VK_FALSE;
     f2.features.depthClamp = s_have_depth_clamp ? VK_TRUE : VK_FALSE;
+    f2.features.samplerAnisotropy = s_aniso > 1.0f ? VK_TRUE : VK_FALSE;
     if (!s_headless)
         dext[ndext++] = VK_KHR_SWAPCHAIN_EXTENSION_NAME;
     dext[ndext++] = VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME;
@@ -6243,9 +6386,11 @@ static void vk_flip(void)
 #ifdef NFSU2_OPENXR
     if (quest_xr_enabled() && s && s_drew_any) {
         VkSurf *right=xr_stereo()?s_last_eye[1]:s;
+        XrPresentSource present={s,right?right:s,s->layers};
         quest_xr_copy(s_cb,s->image,right?right->image:s->image,s->pw,s->ph,
                       s_stereo_frame && right && right->pw==s->pw && right->ph==s->ph,
-                      s->aa_sx==2 && s->aa_sy==1 && s->w==1280 && s->h==480,s->layers);
+                      s->aa_sx==2 && s->aa_sy==1 && s->w==1280 && s->h==480,s->layers,
+                      xr_present_draw,&present);
     }
     s_stereo_frame=0;
     s_world_color_va=0;
