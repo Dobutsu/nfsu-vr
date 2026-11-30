@@ -15,7 +15,7 @@
 | Что | Где | Статус |
 |---|---|---|
 | SDL2 `release-2.32.10` с lg4ff-драйвером G29/G923 | `patches/sdl2-g923-lg4ff.diff` | в игре на Quest 3 проверено 2026-11-24 |
-| Патч официального APK v0.6.0: `libSDL2.so` + импортёр | `tools/nfsu-wheel/build.sh` → `build/wheel/NFSU-VR-wheel.apk` | то же |
+| Патч официального APK v0.6.0: `libSDL2.so` + импортёр из исходника | `tools/nfsu-wheel/build.sh` → `build/wheel/NFSU-VR-wheel.apk` | то же |
 | Интеграция `lg4ff-hid` на стороне игры | ветка `usb-racing-wheel`, PR [DR-89/nfsu-vr#2](https://github.com/DR-89/nfsu-vr/pull/2) | собирается, юнит-тест проходит, на шлеме не запускалась |
 | Официальные APK (0.3.0, 0.6.0) и `game-manifest.json` | `build/release/` (не в git) | |
 | Релиз с рулём `v0.6.0-wheel.1` (pre-release, 2026-11-29) | [Dobutsu/nfsu-vr releases](https://github.com/Dobutsu/nfsu-vr/releases/tag/v0.6.0-wheel.1), тег на `49d3664`, APK = установленный на шлеме 24.11 (`build/wheel/NFSU-VR-wheel-2026-11-24-installed.apk`, sha256 `782e17f4…`) | опубликован, пост в Telegram - черновик в Избранном |
@@ -46,6 +46,24 @@
 - [ ] 4. FFB: центровка от скорости и демпфер, потом удары из Xbox-вибрации (`quest_haptics.h`), потом
       self-aligning torque из физики машины (структуры авто в рекомпилированном коде, см. `FEATURE_PARITY.md`).
 - [ ] 5. Виртуальный руль в кокпите синхронно с физическим.
+
+## Импорт HDD-копий (2026-11-30)
+
+Жалоба: `v0.6.0-wheel.1` не принимает `Need For Speed Underground.7z` (наш архив из Downloads). Две причины:
+- в архиве 386 файлов из 417 манифеста: нет 8 чужих языков, 13 локалей `MEMCARD`, речи FR/DE/IT/ES в `SOUND`,
+  роликов `MOVIES/NFL.mad`, `SSX.mad`. `inspect()` требовал все 417 -> «No complete Xbox USA game data found»;
+- его `default.xbe` (`cdd562ff…`) не розничный и не `be08944f` (тот на шлеме, из другого полного набора):
+  другое имя, region и media в сертификате, та же правка DVD-проверки.
+
+Исправлено в `GameDataImporter.java` (только для розничного манифеста): xbe принимается по подписанным SHA-1
+секций (как `tools/xbe_identity.py`, .text также с откатом байта 0x1556A7), эти 31 файл необязательны
+(`OPTIONAL`, при наличии импортируются). Нативный загрузчик проверяет только Title ID и сам переписывает media.
+`tools/nfsu-wheel/build.sh` собирает импортёр из исходника (javac + d8) вместо `patch_importer.py`; исходник
+совпадает с официальным `classes4.dex` до деталей компилятора. Проверено на Маке: 32 юнит-теста, `RetailImportSmoke`
+на нашем 7z проходит (386 файлов), исходный код на нём падает с той же ошибкой; оба HDD-xbe принимаются, правка
+любого другого байта .text/.data отклоняется.
+`build/wheel/NFSU-VR-Quest3-v0.6.0-wheel.2.apk` = APK `wheel.1` с новым `classes4.dex` (SDL байт в байт прежний).
+На шлеме ещё не проверено: игра без этих 31 файла и импорт через интерфейс.
 
 ## Android-нюансы для любого SDL-приложения
 

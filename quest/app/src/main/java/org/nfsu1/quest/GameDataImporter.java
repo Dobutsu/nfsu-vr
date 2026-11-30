@@ -26,7 +26,89 @@ public final class GameDataImporter {
     }
     static final GameDataImporter RETAIL = new GameDataImporter(GameManifest.FILES);
     private final Expected[] required;
-    GameDataImporter(Expected... required) { this.required=required.clone(); }
+    /** True for the NFSU1 USA manifest: HDD copies of it are accepted (RetailXbe, OPTIONAL). */
+    private final boolean retail;
+    GameDataImporter(Expected... required) {
+        this.required=required.clone();
+        retail=this.required.length>0 && RetailXbe.SHA256.equals(this.required[0].sha256);
+    }
+    /** Retail disc files that English HDD copies of the game leave out: other languages, their memory-card
+     *  locales and two EA trailers. Imported when present, not required. */
+    static final Set<String> OPTIONAL = new HashSet<>(Arrays.asList(
+            "languages/language_chinese.bin", "languages/language_dutch.bin", "languages/language_french.bin",
+            "languages/language_german.bin", "languages/language_italian.bin", "languages/language_korean.bin",
+            "languages/language_spanish.bin", "languages/language_swedish.bin",
+            "memcard/xbox_locale_brazilian_portuguese.loc", "memcard/xbox_locale_czech.loc",
+            "memcard/xbox_locale_danish.loc", "memcard/xbox_locale_dutch.loc", "memcard/xbox_locale_finnish.loc",
+            "memcard/xbox_locale_german.loc", "memcard/xbox_locale_italian.loc", "memcard/xbox_locale_japanese.loc",
+            "memcard/xbox_locale_norwegian.loc", "memcard/xbox_locale_polish.loc",
+            "memcard/xbox_locale_portuguese.loc", "memcard/xbox_locale_spanish.loc",
+            "memcard/xbox_locale_swedish.loc",
+            "movies/nfl.mad", "movies/ssx.mad",
+            "sound/streams/strm_french_speech_mb.ast", "sound/streams/strm_german_speech_mb.ast",
+            "sound/streams/strm_italian_speech_mb.ast", "sound/streams/strm_spanish_speech_mb.ast",
+            "sound/strmbank/strm_french_speech_mb.abk", "sound/strmbank/strm_german_speech_mb.abk",
+            "sound/strmbank/strm_italian_speech_mb.abk", "sound/strmbank/strm_spanish_speech_mb.abk"));
+    private boolean optional(Expected file) { return retail && OPTIONAL.contains(file.path.toLowerCase(Locale.ROOT)); }
+    /** default.xbe check: the exact file, or for the retail manifest any executable whose code and data are retail. */
+    private boolean executableMatches(byte[] data) {
+        return data.length==required[0].bytes && (hex(sha256().digest(data)).equals(required[0].sha256) || retail && RetailXbe.matches(data));
+    }
+    /**
+     * HDD copies of the game change certificate fields (title name, region, allowed media) and often flip the
+     * jge after the DVD authentication call, so their file SHA-256 differs from the disc. The header keeps a
+     * signed SHA-1 per section; when every section has the retail layout and its content hashes to the retail
+     * digest (.text also with that one byte restored), the code and data are the ones the port was built from.
+     * The native loader only checks the title id and overwrites the media field. Same rule as tools/xbe_identity.py.
+     */
+    static final class RetailXbe {
+        static final String SHA256 = "f4b3dc578fa38abb59961c0c1c692f28514b2ca8bfbd43854c726a1636b34b22";
+        static final int DVD_CHECK = 0x1556A7;
+        static final byte DVD_RETAIL = 0x7D, DVD_PATCHED = (byte)0xEB;
+        // name, virtual address, raw offset, raw size, signed SHA-1 of (u32 size || data)
+        static final String[] NAMES = {".text","D3D","XGRPH","DSOUND","XPP",".rdata",".data","DOLBY","$$XTIMAGE",".XTLID"};
+        static final int[][] LAYOUT = {
+                {0x00011000,0x001000,0x1BC55C}, {0x001CD560,0x1BE000,0x0103C8}, {0x001E1200,0x1CF000,0x001670},
+                {0x001E2880,0x1D1000,0x008FD4}, {0x001EBAC0,0x1DA000,0x007E84}, {0x001F3960,0x1E2000,0x023FD0},
+                {0x00217940,0x206000,0x04931C}, {0x002E02C0,0x250000,0x00716C}, {0x002E7440,0x258000,0x002800},
+                {0x002E9C40,0x25B000,0x0004C0}};
+        static final String[] SHA1 = {
+                "1acc7ee644625186136901b99a5d7abdcfd4970b", "02176124699ec4020d83c37eca9998551f9deaae",
+                "266e9a64439fbddc2316b3b061a6329ad03c844c", "82711055c8a00cf8a6f68c81459ded673f49d956",
+                "100206059d4aeb32802cf51ea43d98f1135f08a1", "a6ce6de49dddca68bd052b9bafe92355c25897b3",
+                "1ae953d1fbb2f4de89fc13fc02c5dae9d99171e6", "c8c9142dccbd31bdca9a2d94e0acc47c2048d615",
+                "0fd7ef8a9459bfbb3668139e43261894aed581d3", "166f5f95ae0397dbb43cab97d7320c9998526d46"};
+        private static long u32(byte[] d,long at) {
+            int i=(int)at; return (d[i]&255L)|(d[i+1]&255L)<<8|(d[i+2]&255L)<<16|(d[i+3]&255L)<<24;
+        }
+        static boolean matches(byte[] d) {
+            if(d.length<0x180 || d[0]!='X' || d[1]!='B' || d[2]!='E' || d[3]!='H') return false;
+            long base=u32(d,0x104), count=u32(d,0x11C), table=u32(d,0x120)-base;
+            if(count!=NAMES.length || table<0 || table+count*0x38>d.length) return false;
+            for(int i=0;i<NAMES.length;i++) {
+                long header=table+i*0x38L, address=u32(d,header+4), raw=u32(d,header+12), size=u32(d,header+16);
+                long name=u32(d,header+20)-base;
+                if(address!=LAYOUT[i][0] || raw!=LAYOUT[i][1] || size!=LAYOUT[i][2] || raw+size>d.length) return false;
+                if(name<0 || name+NAMES[i].length()+1>d.length) return false;
+                for(int c=0;c<=NAMES[i].length();c++)
+                    if(d[(int)(name+c)]!=(c<NAMES[i].length()?NAMES[i].charAt(c):0)) return false;
+                if(!hex(Arrays.copyOfRange(d,(int)header+0x24,(int)header+0x38)).equals(SHA1[i])) return false;
+                if(sectionSha1(d,(int)raw,(int)size,-1).equals(SHA1[i])) continue;
+                int dvd=DVD_CHECK-(int)raw;
+                if(i!=0 || dvd<0 || dvd>=size || d[DVD_CHECK]!=DVD_PATCHED || !sectionSha1(d,(int)raw,(int)size,dvd).equals(SHA1[i]))
+                    return false;
+            }
+            return true;
+        }
+        private static String sectionSha1(byte[] d,int raw,int size,int restore) {
+            MessageDigest sha1;
+            try { sha1=MessageDigest.getInstance("SHA-1"); } catch(NoSuchAlgorithmException e) { throw new AssertionError(e); }
+            sha1.update(new byte[]{(byte)size,(byte)(size>>8),(byte)(size>>16),(byte)(size>>24)});
+            if(restore<0) sha1.update(d,raw,size);
+            else { sha1.update(d,raw,restore); sha1.update(DVD_RETAIL); sha1.update(d,raw+restore+1,size-restore-1); }
+            return hex(sha1.digest());
+        }
+    }
     public interface Progress { void update(String phase, long done, long total, String detail); }
     public static final class Result {
         public final int files;
@@ -72,9 +154,10 @@ public final class GameDataImporter {
             for(Expected file:required) {
                 File path=new File(game,file.path);
                 assertInside(game,path);
+                if(optional(file) && !path.exists() && !Files.isSymbolicLink(path.toPath())) continue;
                 if(!path.isFile() || path.length()!=file.bytes || Files.isSymbolicLink(path.toPath())) return false;
             }
-            return hashFile(new File(game,required[0].path)).equals(required[0].sha256);
+            return executableMatches(Files.readAllBytes(new File(game,required[0].path).toPath()));
         } catch(IOException e) { return false; }
     }
     boolean recover(File root) throws IOException {
@@ -162,8 +245,11 @@ public final class GameDataImporter {
                 }
                 out.getFD().sync();
             }
-            if(written!=expected.bytes || (entry.crc>=0 && crc.getValue()!=entry.crc) || !hex(digest.digest()).equals(expected.sha256))
-                throw damaged(expected.path);
+            if(written!=expected.bytes || (entry.crc>=0 && crc.getValue()!=entry.crc)) throw damaged(expected.path);
+            if(!hex(digest.digest()).equals(expected.sha256)) {
+                if(expected!=required[0]) throw damaged(expected.path);
+                if(!executableMatches(Files.readAllBytes(output.toPath()))) throw incompatibleExecutable();
+            }
         }
         return new Result(plan.files.size(),plan.bytes);
     }
@@ -183,17 +269,19 @@ public final class GameDataImporter {
         if(written!=entry.size || (entry.crc>=0 && crc.getValue()!=entry.crc)) throw new IOException("Damaged disc image in the archive.");
     }
     private void verifyExecutable(GameArchive archive,GameArchive.Entry entry,BooleanSupplier canceled) throws IOException {
-        MessageDigest digest=sha256(); byte[] buffer=new byte[65536]; long size=0;
+        ByteArrayOutputStream data=new ByteArrayOutputStream(); byte[] buffer=new byte[65536]; long size=0;
         try(InputStream in=archive.open(entry)) {
             int n;
             while((n=in.read(buffer))!=-1) {
                 checkCanceled(canceled); size+=n;
                 if(size>required[0].bytes) throw damaged(required[0].path);
-                digest.update(buffer,0,n);
+                data.write(buffer,0,n);
             }
         }
-        if(size!=required[0].bytes || !hex(digest.digest()).equals(required[0].sha256))
-            throw new IOException("This default.xbe is incompatible. The port requires the unmodified Xbox USA version (NTSC-U), not the European or PC version.");
+        if(size!=required[0].bytes || !executableMatches(data.toByteArray())) throw incompatibleExecutable();
+    }
+    private static IOException incompatibleExecutable() {
+        return new IOException("This default.xbe is incompatible. The port requires the unmodified Xbox USA version (NTSC-U), not the European or PC version.");
     }
     private static IOException damaged(String file) {
         return new IOException("Damaged file or unsupported game version: "+file+". Recreate the archive from the complete Xbox USA game data.");
@@ -244,7 +332,7 @@ public final class GameDataImporter {
         String first=required[0].path.toLowerCase(Locale.ROOT);
         for(String path:entries.keySet()) if(path.equals(first) || path.endsWith("/"+first)) {
             String prefix=path.substring(0,path.length()-first.length()); boolean valid=true;
-            for(Expected file:required) if(!entries.containsKey(prefix+file.path.toLowerCase(Locale.ROOT))) valid=false;
+            for(Expected file:required) if(!entries.containsKey(prefix+file.path.toLowerCase(Locale.ROOT)) && !optional(file)) valid=false;
             if(valid) complete.add(prefix);
         }
         if(complete.size()>1) throw new IOException("The archive contains multiple games. Include exactly one Xbox USA installation.");
