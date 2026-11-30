@@ -6467,6 +6467,10 @@ static void vk_flip(void)
             LOGE("XR passes/frame: %.1f rendering, %.1f feedback copies (%.1f MB), %.1f unused feedback bindings\n",
                  s_xr_passes/120.0,s_xr_snapshots/120.0,s_xr_snapshot_pixels*4.0/(120.0*1048576.0),s_xr_unused_feedback/120.0);
             s_xr_passes=s_xr_snapshots=s_xr_unused_feedback=0;
+            if(s_mirror_stats[0])
+                LOGE("XR cockpit mirror: %u frames, %u without image, %u without camera\n",
+                     s_mirror_stats[0],s_mirror_stats[1],s_mirror_stats[2]);
+            memset(s_mirror_stats,0,sizeof s_mirror_stats);
             LOGE("XR feedback target swaps/frame: %.1f (one-pixel border preserved)\n",s_xr_feedback_swaps/120.0);
             s_xr_feedback_swaps=0;
             {

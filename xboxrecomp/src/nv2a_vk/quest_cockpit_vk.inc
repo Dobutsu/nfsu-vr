@@ -634,14 +634,19 @@ fail:
     SDL_free(data);
 }
 
+/* Cockpit frames, frames without a mirror image, frames without its camera
+ * (logged with the 120-frame XR statistics). */
+static uint32_t s_mirror_stats[3];
+
 static VkSurf *cockpit_mirror_surface(void)
 {
     /* A slot can be reused after leaving a race. Require an actual draw in
-     * the just-finished frame, not merely a texture lookup or a stale image. */
+     * one of the last two frames (the race renders the mirror every other
+     * frame, NFSU2_VR_MIRROR_EVERY), not merely a texture lookup or a stale image. */
     for(int i=0;i<VK_MAX_SURF;++i) {
         VkSurf *s=&s_surf[i];
         if(s->image && s->w==256 && s->h==64 && s->eye==-1 &&
-           s->draw_frame+1==s_frame && s->gen) return s;
+           (uint32_t)(s_frame-s->draw_frame)-1u<2u && s->gen) return s;
     }
     return NULL;
 }
@@ -651,10 +656,11 @@ typedef struct {
 } CockpitMirrorUniform;
 static VkImageView cockpit_mirror_depth(VkSurf *rear)
 {
-    if(!rear->rear_depth_va || rear->rear_frame+1!=s_frame)return VK_NULL_HANDLE;
+    if(!rear->rear_depth_va || (uint32_t)(s_frame-rear->rear_frame)-1u>=2u)return VK_NULL_HANDLE;
     for(int i=0;i<VK_MAX_DEPTH;++i) {
         VkDepthBuf *d=&s_depth[i];
-        if(d->va!=rear->rear_depth_va || !d->sample_depth || d->used+1!=s_frame ||
+        /* Untouched since the mirror pass, so it still holds the mirror's depth. */
+        if(d->va!=rear->rear_depth_va || !d->sample_depth || d->used!=rear->rear_frame ||
            d->eye!=rear->eye || d->pw!=rear->pw || d->ph!=rear->ph)continue;
         quest_depth_layout_transition(s_cb,d->image,&d->layout,d->layers,
             VK_IMAGE_ASPECT_DEPTH_BIT|VK_IMAGE_ASPECT_STENCIL_BIT,0);
@@ -820,11 +826,16 @@ static void cockpit_draw(VkSurf *target,int eye)
     VkSurf *mirror=cockpit_mirror_surface();
     VkImageView sampled_depth=VK_NULL_HANDLE;
     VkDeviceSize optics_offset=0;
+    if(!eye) {
+        ++s_mirror_stats[0];
+        if(!mirror) ++s_mirror_stats[1];
+    }
     if(mirror) {
         const QuestMirrorCamera *camera=&mirror->rear_camera;
         CockpitMirrorUniform optics={0};
         int have_camera=mirror->rear_camera_valid && mirror->rear_vehicle==s_cockpit_vehicle &&
-                        mirror->rear_frame+1==s_frame;
+                        (uint32_t)(s_frame-mirror->rear_frame)-1u<2u;
+        if(!eye && !have_camera) ++s_mirror_stats[2];
         quest_xr_mirror_eyes(optics.eyes);
         if(eye)memcpy(optics.eyes[0],optics.eyes[1],16); /* sequential right-eye pass */
         for(int j=0;j<3;++j)memcpy(optics.axes[j],camera->axis[j],12);

@@ -1766,13 +1766,41 @@ static void opt_row_input_1(void) { opt_row_input(1); }
 static void opt_row_input_2(void) { opt_row_input(2); }
 #endif
 
+/* Quest: render the six reflection faces and the rear-view mirror less
+ * often (GPU 2026-11-30: these small passes cost 4.3-4.7 ms a frame, most
+ * of it binning ~1100 draws). Each view is skipped by clearing its +8 byte
+ * for the call, as Car Reflections Off does; a skipped target keeps its
+ * last image, the cube copy only picks up faces drawn since the last one
+ * and the cockpit mirror accepts a two-frame-old image.
+ *   NFSU2_VR_ENVMAP_EVERY=<n>  each face every n race frames (default 3:
+ *                              two faces a frame; 1 = every frame)
+ *   NFSU2_VR_MIRROR_EVERY=<n>  the mirror every n frames (default 2, max 2) */
+static int vr_every(const char *name, int fallback, int most)
+{
+    const char *e = getenv(name);
+    int v = e ? atoi(e) : fallback;
+    if (v < 1) v = 1;
+    if (v > most) v = most;
+    return v;
+}
+
 /* Race render (cdecl, no arguments): cube-face views off for the call. */
 void sub_00016050(void)
 {
-    uint8_t keep[6];
+    uint8_t keep[6], mirror_keep = 0;
     uint32_t native_blur = MEM32(0x00260CC0u);
     uint32_t blur_limit = MEM32(0x0021C0B4u);
-    int n;
+    int n, mirror_skip = 0;
+    static int env_every = -1, mirror_every = -1;
+    static uint32_t frame;
+
+    if (env_every < 0) {
+        env_every = quest_xr_enabled() ? vr_every("NFSU2_VR_ENVMAP_EVERY", 3, 6) : 1;
+        mirror_every = quest_xr_enabled() ? vr_every("NFSU2_VR_MIRROR_EVERY", 2, 2) : 1;
+        NFS_LOG_INFO("system", "[vr] reflection faces every %d frames, mirror every %d\n",
+                     env_every, mirror_every);
+    }
+    frame++;
 
     /* 11100/11140/11150 set the native blur request. 286E0 smooths it
      * through 264FA4. 286E0 adds speed blur and clamps its intensity to
@@ -1797,21 +1825,21 @@ void sub_00016050(void)
             MEM32(0x001DE94Cu) = (interval & 0x80000000u) | (s_fps60 ? 1u : 2u);
     }
 
-    if (s_refl) {
-        sub_00016050_gen();
-        if (!s_blur) {
-            MEM32(0x00260CC0u) = native_blur;
-            MEM32(0x0021C0B4u) = blur_limit;
-        }
-        return;
-    }
     for (n = 0; n < 6; n++) {
         keep[n] = MEM8(ENVMAP_VIEW(10 + n) + 8u);
-        MEM8(ENVMAP_VIEW(10 + n) + 8u) = 0;
+        if (!s_refl || (uint32_t)n % (uint32_t)env_every != frame % (uint32_t)env_every)
+            MEM8(ENVMAP_VIEW(10 + n) + 8u) = 0;
+    }
+    if (mirror_every > 1 && frame % (uint32_t)mirror_every) {
+        mirror_keep = MEM8(ENVMAP_VIEW(3) + 8u);
+        MEM8(ENVMAP_VIEW(3) + 8u) = 0;
+        mirror_skip = 1;
     }
     sub_00016050_gen();
     for (n = 0; n < 6; n++)
         MEM8(ENVMAP_VIEW(10 + n) + 8u) = keep[n];
+    if (mirror_skip)
+        MEM8(ENVMAP_VIEW(3) + 8u) = mirror_keep;
     if (!s_blur) {
         MEM32(0x00260CC0u) = native_blur;
         MEM32(0x0021C0B4u) = blur_limit;
