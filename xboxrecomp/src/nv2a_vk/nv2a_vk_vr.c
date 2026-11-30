@@ -247,6 +247,7 @@ typedef struct {
 typedef struct {
     VkCommandPool   pool;
     VkCommandBuffer cb;
+    VkCommandBuffer upload;     /* texture uploads, submitted before cb */
     VkFence         fence;
     VkSemaphore     acquired, rendered;
     VkBuffer        ring;
@@ -850,9 +851,13 @@ static void barrier_all(void)
         s_surf[i].dirty = 0;
 }
 
+static VkSurf *s_last_rt;
+static VkDepthBuf *s_last_depth;
+static uint32_t s_xr_resumes, s_xr_upload_breaks, s_xr_image_breaks, s_xr_uploads;
 static void end_rendering(void)
 {
     if (s_in_render) {
+        s_last_rt = s_rt; s_last_depth = s_rt_depth;
         pass_end(s_cb);
 #ifdef NFSU2_OPENXR
         gpu_pass_end();
@@ -911,6 +916,9 @@ static void begin_rendering_clear(VkSurf *s, VkDepthBuf *d,
     if (s_in_render && s_rt == s && s_rt_depth == d)
         return;
     end_rendering();
+    /* The same target again: the previous pass was cut short (statistics). */
+    if (s == s_last_rt && d == s_last_depth) ++s_xr_resumes;
+    s_last_rt = NULL; s_last_depth = NULL;
 #ifdef NFSU2_OPENXR
     VkRenderingFragmentShadingRateAttachmentInfoKHR rate =
         { VK_STRUCTURE_TYPE_RENDERING_FRAGMENT_SHADING_RATE_ATTACHMENT_INFO_KHR };
@@ -994,9 +1002,87 @@ static void begin_rendering(VkSurf *s, VkDepthBuf *d)
 }
 
 /* An image in GENERAL layout, from UNDEFINED; recorded outside rendering. */
+/* Texture uploads in their own command buffer, submitted ahead of the
+ * frame's (2026-11-30). A copy recorded in the frame's buffer had to end the
+ * render pass it fell into (vkCmdCopyBufferToImage is not allowed inside
+ * one): the eyes' world pass was split, loading and storing colour and
+ * depth again. tex_get uploads a texture at most once a frame, at its first
+ * use, so no earlier draw of the frame sees the new contents early; the
+ * previous frames' reads are ordered by the barrier at the start.
+ * NFSU2_VR_UPLOAD_CB=0: copies in the frame's buffer, as before. */
+static int s_upload_mode = -1, s_upload_open, s_upload_target;
+static int upload_deferred(void)
+{
+    if (s_upload_mode < 0) {
+        const char *e = getenv("NFSU2_VR_UPLOAD_CB");
+        s_upload_mode = !(e && *e == '0');
+        LOGE("texture uploads: %s\n", s_upload_mode ? "own command buffer before the frame" : "in the frame's command buffer");
+    }
+    return s_upload_mode && s_f && s_f->upload;
+}
+
+static VkCommandBuffer upload_cmd(void)
+{
+    if (!upload_deferred()) {
+        if (s_in_render) ++s_xr_upload_breaks;
+        end_rendering();
+        barrier_all();
+        return s_cb;
+    }
+    if (!s_upload_open) {
+        VkCommandBufferBeginInfo bi = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
+        VkMemoryBarrier mb = { VK_STRUCTURE_TYPE_MEMORY_BARRIER };
+        bi.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+        vkBeginCommandBuffer(s_f->upload, &bi);
+        mb.srcAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
+        mb.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        vkCmdPipelineBarrier(s_f->upload, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
+                             0, 1, &mb, 0, NULL, 0, NULL);
+        s_upload_open = 1;
+    }
+    return s_f->upload;
+}
+
+/* Ends the upload buffer if anything was recorded; returns how many
+ * command buffers to submit from cbs (uploads first, then the frame's). */
+static uint32_t upload_submit_list(VkCommandBuffer cbs[2])
+{
+    uint32_t n = 0;
+    if (s_upload_open) {
+        VkMemoryBarrier mb = { VK_STRUCTURE_TYPE_MEMORY_BARRIER };
+        mb.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        mb.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
+        vkCmdPipelineBarrier(s_f->upload, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                             0, 1, &mb, 0, NULL, 0, NULL);
+        vkEndCommandBuffer(s_f->upload);
+        s_upload_open = 0;
+        cbs[n++] = s_f->upload;
+    }
+    cbs[n++] = s_cb;
+    return n;
+}
+
 static void image_to_general(VkImage img, VkImageAspectFlags aspect)
 {
     VkImageMemoryBarrier b = { VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER };
+    VkCommandBuffer cb = s_cb;
+    /* A new texture image: its layout change goes with its upload. */
+    if (s_upload_target && upload_deferred()) {
+        cb = upload_cmd();
+        b.srcAccessMask = 0;
+        b.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
+        b.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        b.newLayout = VK_IMAGE_LAYOUT_GENERAL;
+        b.srcQueueFamilyIndex = b.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        b.image = img;
+        b.subresourceRange.aspectMask = aspect;
+        b.subresourceRange.levelCount = VK_REMAINING_MIP_LEVELS;
+        b.subresourceRange.layerCount = VK_REMAINING_ARRAY_LAYERS;
+        vkCmdPipelineBarrier(cb, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
+                             VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, NULL, 0, NULL, 1, &b);
+        return;
+    }
+    if (s_in_render) ++s_xr_image_breaks;
     end_rendering();
     b.srcAccessMask = 0;
     b.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
@@ -1740,8 +1826,8 @@ static void tex_upload_levels(VkTex *t, const void *src, uint32_t bytes, uint32_
     if (!levels || levels > 16)
         levels = 1;
     memcpy(dst, src, bytes);
-    end_rendering();
-    barrier_all();
+    VkCommandBuffer cb = upload_cmd();
+    ++s_xr_uploads;
     memset(rg, 0, sizeof rg);
     for (l = 0; l < levels; l++) {
         rg[l].bufferOffset = at;
@@ -1758,7 +1844,7 @@ static void tex_upload_levels(VkTex *t, const void *src, uint32_t bytes, uint32_
         lw = lw > 1 ? lw / 2 : 1;
         lh = lh > 1 ? lh / 2 : 1;
     }
-    vkCmdCopyBufferToImage(s_cb, s_f->ring, t->image, VK_IMAGE_LAYOUT_GENERAL, levels, rg);
+    vkCmdCopyBufferToImage(cb, s_f->ring, t->image, VK_IMAGE_LAYOUT_GENERAL, levels, rg);
 }
 
 static void tex_upload(VkTex *t, const void *src, uint32_t bytes, uint32_t row_texels,
@@ -1961,9 +2047,12 @@ static VkImageView tex_get(uint32_t va, uint32_t color, uint32_t w, uint32_t h, 
         t->face = face; t->levels = levels;
         VT("texture %08X fmt %02X %ux%u pitch %u%s\n", va, color, w, h, pitch,
            face ? " cube" : "");
-        if (!make_image_nl(w, h, layers, levels, fmt,
+        s_upload_target = 1;
+        int made = make_image_nl(w, h, layers, levels, fmt,
                           VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
-                          VK_IMAGE_ASPECT_COLOR_BIT, &t->image, &t->view, &t->mem)) {
+                          VK_IMAGE_ASPECT_COLOR_BIT, &t->image, &t->view, &t->mem);
+        s_upload_target = 0;
+        if (!made) {
             memset(t, 0, sizeof *t);
             return face ? s_dummy_cube_view : s_dummy_view;
         }
@@ -2440,6 +2529,7 @@ static uint32_t s_prog_made, s_prog_live;
 /* This trial preserves both immutable cross-eye uploads and the constant-zero
  * shader path for single draws. It requires exact geometry checks, and never
  * enables the older state cache. */
+static int xr_checked_instances(void);
 static int shared_instances(void)
 {
 #ifdef NFSU2_OPENXR
@@ -3662,8 +3752,13 @@ static int initialize_renderer(void)
         features.pNext=&mv; properties.pNext=&limits;
         vkGetPhysicalDeviceFeatures2(s_pd,&features);
         vkGetPhysicalDeviceProperties2(s_pd,&properties);
+        /* Batched repeats (gl_InstanceIndex * 192 constants) are independent
+         * of gl_ViewIndex: NFSU2_VR_MULTIVIEW_INSTANCES=1 keeps both. */
+        const char *both=getenv("NFSU2_VR_MULTIVIEW_INSTANCES");
+        int inst_ok=(instances && *instances=='0') ||
+            (both && *both=='1' && xr_checked_instances() && !shared_instances());
         s_multiview=mv.multiview && limits.maxMultiviewViewCount>=2 &&
-            instances && *instances=='0' && !state_cache_enabled();
+            inst_ok && !state_cache_enabled();
         if(s_multiview) {
             mv.multiviewGeometryShader=VK_FALSE;
             mv.multiviewTessellationShader=VK_FALSE;
@@ -3786,6 +3881,8 @@ static int initialize_renderer(void)
         cai.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
         cai.commandBufferCount = 1;
         vkAllocateCommandBuffers(s_dev, &cai, &f->cb);
+        if (vkAllocateCommandBuffers(s_dev, &cai, &f->upload) != VK_SUCCESS)
+            f->upload = VK_NULL_HANDLE;
         vkCreateFence(s_dev, &fci, NULL, &f->fence);
 #ifdef NFSU2_OPENXR
         if (s_timestamp_bits) {
@@ -3865,8 +3962,9 @@ static void flush_frame_wait(void)
     uint64_t t0 = hz_now();
 #endif
     vkEndCommandBuffer(s_cb);
-    si.commandBufferCount = 1;
-    si.pCommandBuffers = &s_cb;
+    VkCommandBuffer cbs[2];
+    si.commandBufferCount = upload_submit_list(cbs);
+    si.pCommandBuffers = cbs;
     if (vkQueueSubmit(s_queue, 1, &si, s_f->fence) != VK_SUCCESS) {
         LOGE("mid-frame submission failed\n");
         abort(); /* Do not wait forever on an unsignalled fence. */
@@ -6397,8 +6495,9 @@ static void vk_flip(void)
     gpu_timer_end();
 #endif
     vkEndCommandBuffer(s_cb);
-    si.commandBufferCount = 1;
-    si.pCommandBuffers = &s_cb;
+    VkCommandBuffer cbs[2];
+    si.commandBufferCount = upload_submit_list(cbs);
+    si.pCommandBuffers = cbs;
     if (have_image) {
         si.waitSemaphoreCount = 1;
         si.pWaitSemaphores = &s_f->acquired;
@@ -6467,6 +6566,9 @@ static void vk_flip(void)
             LOGE("XR passes/frame: %.1f rendering, %.1f feedback copies (%.1f MB), %.1f unused feedback bindings\n",
                  s_xr_passes/120.0,s_xr_snapshots/120.0,s_xr_snapshot_pixels*4.0/(120.0*1048576.0),s_xr_unused_feedback/120.0);
             s_xr_passes=s_xr_snapshots=s_xr_unused_feedback=0;
+            LOGE("XR pass resumes/frame: %.1f (texture copies inside a pass %.1f, new images inside a pass %.1f); texture uploads/frame %.1f\n",
+                 s_xr_resumes/120.0,s_xr_upload_breaks/120.0,s_xr_image_breaks/120.0,s_xr_uploads/120.0);
+            s_xr_resumes=s_xr_upload_breaks=s_xr_image_breaks=s_xr_uploads=0;
             if(s_mirror_stats[0])
                 LOGE("XR cockpit mirror: %u frames, %u without image, %u without camera\n",
                      s_mirror_stats[0],s_mirror_stats[1],s_mirror_stats[2]);

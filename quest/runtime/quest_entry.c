@@ -59,7 +59,6 @@ int quest_run_game(int (*entry)(void))
         setenv(quest_performance_defaults[i][0], quest_performance_defaults[i][1], 0);
     setenv("RECOMP_QUIET", "1", 0);
     setenv("RECOMP_FPS_LOG", "1", 0);
-    setenv("RECOMP_VK_INSTANCE", "0", 0);
     setenv("NFSU2_VR_RESOLUTION", "1", 0);
     setenv("NFSU2_VR_60FPS", "1", 0);
     setenv("NFSU2_GAME_DIR", "game", 1);
