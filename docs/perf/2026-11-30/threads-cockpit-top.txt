@@ -1,0 +1,189 @@
+Threads: 56 total,   2 running,  54 sleeping,   0 stopped,   0 zombie
+  Mem:  7943084K total,  7264716K used,   678368K free,   438800K buffers
+ Swap:  4718584K total,   669184K used,  4049400K free,  2517300K cached
+600%cpu 174%user   4%nice  33%sys 378%idle   0%iow  11%irq   0%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+19644 u0_a171      16  -4  12G 350M 250M R 96.2   4.5   1:26.99 Thread-3        org.nfsu1.quest
+19643 u0_a171      16  -4  12G 350M 250M R 66.6   4.5   1:31.85 NFSU1 guest     org.nfsu1.quest
+19645 u0_a171      16  -4  12G 350M 250M S  7.4   4.5   0:29.24 NFSU1 guest     org.nfsu1.quest
+19675 u0_a171      16  -4  12G 350M 250M S  3.7   4.5   0:01.36 OVRInput        org.nfsu1.quest
+19651 u0_a171      16  -4  12G 350M 250M S  3.7   4.5   0:05.84 NFSU1 guest     org.nfsu1.quest
+19884 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:01.80 NFSU1 guest     org.nfsu1.quest
+19685 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.60 NFSU1 guest     org.nfsu1.quest
+19682 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.44 FenceChecker    org.nfsu1.quest
+19676 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TrexUpdateFunc  org.nfsu1.quest
+19673 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.28 OVR::RuntimeTel org.nfsu1.quest
+19674 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 GamepadListener org.nfsu1.quest
+19671 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 BatteryReceiver org.nfsu1.quest
+19670 u0_a171      30  10  12G 350M 250M S  0.0   4.5   0:00.00 AsyncTask #1    org.nfsu1.quest
+19665 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19667 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19666 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TracingMuxer    org.nfsu1.quest
+19669 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19664 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.06 RIPCNotifThread org.nfsu1.quest
+19662 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19658 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:01.01 NFSU1 guest     org.nfsu1.quest
+19657 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.32 NFSU1 guest     org.nfsu1.quest
+19659 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.09 NFSU1 guest     org.nfsu1.quest
+19655 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:02.01 NFSU1 guest     org.nfsu1.quest
+19649 u0_a171       4 -16  12G 350M 250M S  0.0   4.5   0:00.12 SDLAudioP2      org.nfsu1.quest
+19652 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.98 NFSU1 guest     org.nfsu1.quest
+19647 u0_a171      RT -16  12G 350M 250M S  0.0   4.5   0:00.79 AudioTrack      org.nfsu1.quest
+19646 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.67 NFSU1 guest     org.nfsu1.quest
+19635 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19633 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19632 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19630 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19629 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19627 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19626 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCSystem      org.nfsu1.quest
+19625 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19624 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 IpcDCReqHandler org.nfsu1.quest
+19623 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TelemetrySubCtx org.nfsu1.quest
+19622 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TracingMuxer    org.nfsu1.quest
+19615 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.24 SDLThread       org.nfsu1.quest
+19614 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 SurfaceSyncGrou org.nfsu1.quest
+19612 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 AudioPortEventH org.nfsu1.quest
+19607 u0_a171      10 -10  12G 350M 250M S  0.0   4.5   0:00.01 RenderThread    org.nfsu1.quest
+19606 u0_a171      29   9  12G 350M 250M S  0.0   4.5   0:00.00 Profile Saver   org.nfsu1.quest
+19602 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 binder:19578_4  org.nfsu1.quest
+19601 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 binder:19578_3  org.nfsu1.quest
+19599 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.01 binder:19578_2  org.nfsu1.quest
+19598 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 binder:19578_1  org.nfsu1.quest
+19597 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.00 FinalizerWatchd org.nfsu1.quest
+19596 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.00 FinalizerDaemon org.nfsu1.quest
+19595 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.00 ReferenceQueueD org.nfsu1.quest
+19594 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.01 HeapTaskDaemon  org.nfsu1.quest
+19593 u0_a171      29   9  12G 350M 250M S  0.0   4.5   0:01.18 Jit thread pool org.nfsu1.quest
+19592 u0_a171       0 -20  12G 350M 250M S  0.0   4.5   0:00.00 ADB-JDWP Connec org.nfsu1.quest
+19591 u0_a171       0 -20  12G 350M 250M S  0.0   4.5   0:00.00 perfetto_hprof_ org.nfsu1.quest
+19590 u0_a171       0 -20  12G 350M 250M S  0.0   4.5   0:00.00 Signal Catcher  org.nfsu1.quest
+19578 u0_a171      10 -10  12G 350M 250M S  0.0   4.5   0:00.18 SDLActivity     org.nfsu1.quest
+
+
+
+Threads: 56 total,   5 running,  51 sleeping,   0 stopped,   0 zombie
+  Mem:  7943084K total,  7265196K used,   677888K free,   438804K buffers
+ Swap:  4718584K total,   669184K used,  4049400K free,  2517304K cached
+600%cpu 176%user   1%nice  37%sys 373%idle   1%iow  13%irq   1%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+19644 u0_a171      16  -4  12G 350M 250M R 91.0   4.5   1:27.25 Thread-3        org.nfsu1.quest
+19643 u0_a171      16  -4  12G 350M 250M R 62.5   4.5   1:32.03 NFSU1 guest     org.nfsu1.quest
+19651 u0_a171      16  -4  12G 350M 250M R  3.5   4.5   0:05.85 NFSU1 guest     org.nfsu1.quest
+19884 u0_a171      16  -4  12G 350M 250M S  2.5   4.5   0:01.80 NFSU1 guest     org.nfsu1.quest
+19673 u0_a171      16  -4  12G 350M 250M S  1.5   4.5   0:00.28 OVR::RuntimeTel org.nfsu1.quest
+19675 u0_a171      16  -4  12G 350M 250M S  1.0   4.5   0:01.37 OVRInput        org.nfsu1.quest
+19658 u0_a171      16  -4  12G 350M 250M S  1.0   4.5   0:01.01 NFSU1 guest     org.nfsu1.quest
+19655 u0_a171      16  -4  12G 350M 250M S  1.0   4.5   0:02.01 NFSU1 guest     org.nfsu1.quest
+19652 u0_a171      16  -4  12G 350M 250M S  1.0   4.5   0:00.98 NFSU1 guest     org.nfsu1.quest
+19645 u0_a171      16  -4  12G 350M 250M R  1.0   4.5   0:29.26 NFSU1 guest     org.nfsu1.quest
+19685 u0_a171      16  -4  12G 350M 250M S  0.5   4.5   0:00.60 NFSU1 guest     org.nfsu1.quest
+19682 u0_a171      16  -4  12G 350M 250M S  0.5   4.5   0:00.44 FenceChecker    org.nfsu1.quest
+19646 u0_a171      16  -4  12G 350M 250M R  0.5   4.5   0:00.67 NFSU1 guest     org.nfsu1.quest
+19647 u0_a171      RT -16  12G 350M 250M S  0.5   4.5   0:00.79 AudioTrack      org.nfsu1.quest
+19676 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TrexUpdateFunc  org.nfsu1.quest
+19674 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 GamepadListener org.nfsu1.quest
+19671 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 BatteryReceiver org.nfsu1.quest
+19670 u0_a171      30  10  12G 350M 250M S  0.0   4.5   0:00.00 AsyncTask #1    org.nfsu1.quest
+19665 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19669 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19667 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19666 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TracingMuxer    org.nfsu1.quest
+19664 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.06 RIPCNotifThread org.nfsu1.quest
+19662 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19657 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.32 NFSU1 guest     org.nfsu1.quest
+19659 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.09 NFSU1 guest     org.nfsu1.quest
+19649 u0_a171       4 -16  12G 350M 250M S  0.0   4.5   0:00.12 SDLAudioP2      org.nfsu1.quest
+19635 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19633 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19632 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19630 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19629 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19627 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19626 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCSystem      org.nfsu1.quest
+19625 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19624 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 IpcDCReqHandler org.nfsu1.quest
+19623 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TelemetrySubCtx org.nfsu1.quest
+19622 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TracingMuxer    org.nfsu1.quest
+19615 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.24 SDLThread       org.nfsu1.quest
+19614 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 SurfaceSyncGrou org.nfsu1.quest
+19612 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 AudioPortEventH org.nfsu1.quest
+19607 u0_a171      10 -10  12G 350M 250M S  0.0   4.5   0:00.01 RenderThread    org.nfsu1.quest
+19606 u0_a171      29   9  12G 350M 250M S  0.0   4.5   0:00.00 Profile Saver   org.nfsu1.quest
+19602 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 binder:19578_4  org.nfsu1.quest
+19601 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 binder:19578_3  org.nfsu1.quest
+19599 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.01 binder:19578_2  org.nfsu1.quest
+19598 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 binder:19578_1  org.nfsu1.quest
+19597 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.00 FinalizerWatchd org.nfsu1.quest
+19596 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.00 FinalizerDaemon org.nfsu1.quest
+19595 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.00 ReferenceQueueD org.nfsu1.quest
+19594 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.01 HeapTaskDaemon  org.nfsu1.quest
+19593 u0_a171      29   9  12G 350M 250M S  0.0   4.5   0:01.18 Jit thread pool org.nfsu1.quest
+19592 u0_a171       0 -20  12G 350M 250M S  0.0   4.5   0:00.00 ADB-JDWP Connec org.nfsu1.quest
+19591 u0_a171       0 -20  12G 350M 250M S  0.0   4.5   0:00.00 perfetto_hprof_ org.nfsu1.quest
+19590 u0_a171       0 -20  12G 350M 250M S  0.0   4.5   0:00.00 Signal Catcher  org.nfsu1.quest
+19578 u0_a171      10 -10  12G 350M 250M S  0.0   4.5   0:00.18 SDLActivity     org.nfsu1.quest
+
+
+
+Threads: 56 total,   2 running,  54 sleeping,   0 stopped,   0 zombie
+  Mem:  7943084K total,  7265352K used,   677732K free,   438804K buffers
+ Swap:  4718584K total,   669184K used,  4049400K free,  2517304K cached
+600%cpu 175%user   0%nice  32%sys 380%idle   0%iow  12%irq   1%sirq   0%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+19644 u0_a171      16  -4  12G 350M 250M R 91.0   4.5   1:29.07 Thread-3        org.nfsu1.quest
+19643 u0_a171      16  -4  12G 350M 250M S 61.0   4.5   1:33.28 NFSU1 guest     org.nfsu1.quest
+19651 u0_a171      16  -4  12G 350M 250M R  3.5   4.5   0:05.92 NFSU1 guest     org.nfsu1.quest
+19884 u0_a171      16  -4  12G 350M 250M S  2.0   4.5   0:01.85 NFSU1 guest     org.nfsu1.quest
+19645 u0_a171      16  -4  12G 350M 250M S  2.0   4.5   0:29.28 NFSU1 guest     org.nfsu1.quest
+19655 u0_a171      16  -4  12G 350M 250M S  1.5   4.5   0:02.03 NFSU1 guest     org.nfsu1.quest
+19685 u0_a171      16  -4  12G 350M 250M S  0.5   4.5   0:00.61 NFSU1 guest     org.nfsu1.quest
+19682 u0_a171      16  -4  12G 350M 250M S  0.5   4.5   0:00.45 FenceChecker    org.nfsu1.quest
+19675 u0_a171      16  -4  12G 350M 250M S  0.5   4.5   0:01.39 OVRInput        org.nfsu1.quest
+19658 u0_a171      16  -4  12G 350M 250M S  0.5   4.5   0:01.03 NFSU1 guest     org.nfsu1.quest
+19657 u0_a171      16  -4  12G 350M 250M S  0.5   4.5   0:00.32 NFSU1 guest     org.nfsu1.quest
+19649 u0_a171       4 -16  12G 350M 250M S  0.5   4.5   0:00.12 SDLAudioP2      org.nfsu1.quest
+19652 u0_a171      16  -4  12G 350M 250M S  0.5   4.5   0:01.00 NFSU1 guest     org.nfsu1.quest
+19646 u0_a171      16  -4  12G 350M 250M S  0.5   4.5   0:00.68 NFSU1 guest     org.nfsu1.quest
+19647 u0_a171      RT -16  12G 350M 250M S  0.5   4.5   0:00.80 AudioTrack      org.nfsu1.quest
+19676 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TrexUpdateFunc  org.nfsu1.quest
+19674 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 GamepadListener org.nfsu1.quest
+19673 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.31 OVR::RuntimeTel org.nfsu1.quest
+19671 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 BatteryReceiver org.nfsu1.quest
+19670 u0_a171      30  10  12G 350M 250M S  0.0   4.5   0:00.00 AsyncTask #1    org.nfsu1.quest
+19669 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19666 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TracingMuxer    org.nfsu1.quest
+19665 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19667 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19664 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.06 RIPCNotifThread org.nfsu1.quest
+19662 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19659 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.09 NFSU1 guest     org.nfsu1.quest
+19635 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19633 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19632 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19630 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19629 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCNotifThread org.nfsu1.quest
+19627 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19626 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 RIPCSystem      org.nfsu1.quest
+19625 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 JobPoolWorker   org.nfsu1.quest
+19624 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 IpcDCReqHandler org.nfsu1.quest
+19623 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TelemetrySubCtx org.nfsu1.quest
+19622 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.00 TracingMuxer    org.nfsu1.quest
+19615 u0_a171      16  -4  12G 350M 250M S  0.0   4.5   0:00.24 SDLThread       org.nfsu1.quest
+19614 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 SurfaceSyncGrou org.nfsu1.quest
+19612 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 AudioPortEventH org.nfsu1.quest
+19607 u0_a171      10 -10  12G 350M 250M S  0.0   4.5   0:00.01 RenderThread    org.nfsu1.quest
+19606 u0_a171      29   9  12G 350M 250M S  0.0   4.5   0:00.00 Profile Saver   org.nfsu1.quest
+19602 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 binder:19578_4  org.nfsu1.quest
+19601 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 binder:19578_3  org.nfsu1.quest
+19599 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.01 binder:19578_2  org.nfsu1.quest
+19598 u0_a171      20   0  12G 350M 250M S  0.0   4.5   0:00.00 binder:19578_1  org.nfsu1.quest
+19597 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.00 FinalizerWatchd org.nfsu1.quest
+19596 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.00 FinalizerDaemon org.nfsu1.quest
+19595 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.00 ReferenceQueueD org.nfsu1.quest
+19594 u0_a171      24   4  12G 350M 250M S  0.0   4.5   0:00.01 HeapTaskDaemon  org.nfsu1.quest
+19593 u0_a171      29   9  12G 350M 250M S  0.0   4.5   0:01.18 Jit thread pool org.nfsu1.quest
+19592 u0_a171       0 -20  12G 350M 250M S  0.0   4.5   0:00.00 ADB-JDWP Connec org.nfsu1.quest
+19591 u0_a171       0 -20  12G 350M 250M S  0.0   4.5   0:00.00 perfetto_hprof_ org.nfsu1.quest
+19590 u0_a171       0 -20  12G 350M 250M S  0.0   4.5   0:00.00 Signal Catcher  org.nfsu1.quest
+19578 u0_a171      10 -10  12G 350M 250M S  0.0   4.5   0:00.18 SDLActivity     org.nfsu1.quest

@@ -183,6 +183,7 @@ static int s_indices_compare;
 static int s_index_packets_compare;
 #endif
 static VkExtent2D s_rate_texel;
+static uint32_t s_rate_mask; /* bit (w/2)*4 + h/2 per supported 1-sample rate */
 #endif
 
 /* Presentation. */
@@ -1192,10 +1193,29 @@ static VkImageView xr_rate_attachment(const VkSurf *s)
         image = VK_NULL_HANDLE; view = VK_NULL_HANDLE; memory = VK_NULL_HANDLE;
         return VK_NULL_HANDLE;
     }
+    /* Rings: inside NFSU2_VR_FOV_INNER (radius, 1 = half the image) 1x1,
+     * up to NFSU2_VR_FOV_OUTER NFSU2_VR_FOV_MID_RATE, beyond it
+     * NFSU2_VR_FOV_EDGE_RATE ("WxH", each 1/2/4). Defaults: 0.65, 2x2. */
+    float inner=0.65f, outer=0.0f;
+    uint8_t mid=5, edge=5;
+    {
+        const char *e=getenv("NFSU2_VR_FOV_INNER"); if(e&&*e) inner=strtof(e,NULL);
+        e=getenv("NFSU2_VR_FOV_OUTER"); if(e&&*e) outer=strtof(e,NULL);
+        const char *rates[2]={getenv("NFSU2_VR_FOV_MID_RATE"),getenv("NFSU2_VR_FOV_EDGE_RATE")};
+        uint8_t *out[2]={&mid,&edge};
+        for(int i=0;i<2;++i) {
+            unsigned rw,rh;
+            if(rates[i] && sscanf(rates[i],"%ux%u",&rw,&rh)==2 && (rw==1||rw==2||rw==4) && (rh==1||rh==2||rh==4) &&
+               (s_rate_mask&(1u<<((rw>>1)*4+(rh>>1)))))
+                *out[i]=(uint8_t)(((rw>>1)<<2)|(rh>>1));
+        }
+        if(!(outer>inner)) { outer=inner; edge=mid; }
+    }
     for (uint32_t y=0; y<h; ++y) for (uint32_t x=0; x<w; ++x) {
-        float dx = ((x+0.5f)*2.0f/w-1.0f)/0.65f;
-        float dy = ((y+0.5f)*2.0f/h-1.0f)/0.65f;
-        ((uint8_t *)map)[(size_t)y*w+x] = dx*dx+dy*dy <= 1.0f ? 0 : 5;
+        float dx = (x+0.5f)*2.0f/w-1.0f;
+        float dy = (y+0.5f)*2.0f/h-1.0f;
+        float r2 = dx*dx+dy*dy;
+        ((uint8_t *)map)[(size_t)y*w+x] = r2 <= inner*inner ? 0 : r2 <= outer*outer ? mid : edge;
     }
     VkBufferImageCopy copy = {0};
     copy.bufferOffset = at;
@@ -1204,7 +1224,8 @@ static VkImageView xr_rate_attachment(const VkSurf *s)
     copy.imageExtent = (VkExtent3D){w,h,1};
     vkCmdCopyBufferToImage(s_cb, s_f->ring, image, VK_IMAGE_LAYOUT_GENERAL, 1, &copy);
     width=w; height=h;
-    LOGE("XR foveation map %ux%u for %ux%u; central 65%% at 1x1, outer 2x2\n",w,h,s->pw,s->ph);
+    LOGE("XR foveation map %ux%u for %ux%u; 1x1 to radius %.2f, rate %u to %.2f, then rate %u (rates mask %03X)\n",
+         w,h,s->pw,s->ph,inner,mid,outer,edge,s_rate_mask);
     return view; /* begin_rendering barriers the upload before its first use */
 }
 
@@ -1560,6 +1581,16 @@ typedef struct {
     VkImage image; VkImageView view; VkDeviceMemory mem;
     VkFormat fmt;
     uint32_t used, checked;
+    /* Content the title rewrites every few frames (a game-drawn SZ_I8 pair
+     * in the race) goes to host-written linear images instead of a copy
+     * command: Adreno allocates kernel memory for each buffer-to-image copy.
+     * Three rotate, so the one written was last read two frames ago. */
+    uint32_t changed, streak;
+    int stream;                 /* 1: simg[] in use, view = sview[last] */
+    uint32_t snext;
+    VkImageView base_view;
+    VkImage simg[3]; VkImageView sview[3]; VkDeviceMemory smem[3];
+    uint8_t *smap[3]; VkDeviceSize spitch[3][16], soff[3][16];
 } VkTex;
 
 /* Mip chains (ported from nv2a_vk.c 2026-10-09, CPU-built here): the VR
@@ -1779,7 +1810,12 @@ static void tex_free(VkTex *t)
 #ifdef NFSU2_PCVR
     if(s_texture_profile>0) ++s_texture_work.evicted;
 #endif
-    garbage_add(t->image, t->view, t->mem);
+    if (t->stream) {
+        for (int k = 0; k < 3; k++)
+            if (t->simg[k]) garbage_add(t->simg[k], t->sview[k], t->smem[k]);
+        garbage_add(t->image, t->base_view, t->mem);
+    } else
+        garbage_add(t->image, t->view, t->mem);
     s_tex_bytes -= t->bytes;
     tex_index_del(t);
     memset(t, 0, sizeof *t);
@@ -1916,35 +1952,20 @@ static uint32_t cube_face_bytes(uint32_t color, uint32_t w, uint32_t h, uint32_t
 }
 
 /* One 2D image (layer 0) or cube face from guest memory at va. */
-static void tex_fill(VkTex *t, uint32_t va, uint32_t layer)
+/* Level 0 of an uncompressed texture as B8G8R8A8 into s_decode (room for
+ * the mip chain). */
+static int tex_decode(VkTex *t, uint32_t va)
 {
     const uint8_t *mem = (const uint8_t *)xbox_GetMemoryOffset();
     uint32_t color = t->color, w = t->w, h = t->h, pitch = t->pitch;
     Nv2aTexture nt;
-
-    if (t->fmt != VK_FORMAT_B8G8R8A8_UNORM) {
-        /* DXT as it is, with the title's mip levels (they follow level 0). */
-        uint32_t l, lw = w, lh = h, n = 0;
-        for (l = 0; l < t->levels; l++) {
-            n += tex_bytes(color, lw, lh, 0);
-            lw = lw > 1 ? lw / 2 : 1;
-            lh = lh > 1 ? lh / 2 : 1;
-        }
-        tex_upload_levels(t, mem + va, n, 0, layer, t->levels);
-        return;
-    }
-    if (color == 0x12 && pitch && !(pitch & 3) && pitch / 4 >= w) {
-        /* Linear A8R8G8B8 (movie frames): the bytes are B8G8R8A8 already. */
-        tex_upload(t, mem + va, pitch * (h - 1) + w * 4, pitch / 4, layer);
-        return;
-    }
     if (chain_texels(w, h, t->levels) > s_decode_cap) {
         free(s_decode);
         s_decode_cap = chain_texels(w, h, t->levels);
         s_decode = (uint32_t *)malloc(s_decode_cap * 4);
     }
     if (!s_decode)
-        return;
+        return 0;
 #if defined(NFSU2_OPENXR) || defined(NFSU2_PCVR)
     if(vr_decode_swizzled(va,w,h,color,s_decode)) {
         /* Exact pixel conversion; upload ordering and cache invalidation stay unchanged. */
@@ -1971,12 +1992,140 @@ static void tex_fill(VkTex *t, uint32_t va, uint32_t layer)
                 LOGE("texture 0x%08X format 0x%02X not decodable\n", va, color);
         }
     }
+    return 1;
+}
+
+static void tex_fill(VkTex *t, uint32_t va, uint32_t layer)
+{
+    const uint8_t *mem = (const uint8_t *)xbox_GetMemoryOffset();
+    uint32_t color = t->color, w = t->w, h = t->h, pitch = t->pitch;
+
+    if (t->fmt != VK_FORMAT_B8G8R8A8_UNORM) {
+        /* DXT as it is, with the title's mip levels (they follow level 0). */
+        uint32_t l, lw = w, lh = h, n = 0;
+        for (l = 0; l < t->levels; l++) {
+            n += tex_bytes(color, lw, lh, 0);
+            lw = lw > 1 ? lw / 2 : 1;
+            lh = lh > 1 ? lh / 2 : 1;
+        }
+        tex_upload_levels(t, mem + va, n, 0, layer, t->levels);
+        return;
+    }
+    if (color == 0x12 && pitch && !(pitch & 3) && pitch / 4 >= w) {
+        /* Linear A8R8G8B8 (movie frames): the bytes are B8G8R8A8 already. */
+        tex_upload(t, mem + va, pitch * (h - 1) + w * 4, pitch / 4, layer);
+        return;
+    }
+    if (!tex_decode(t, va))
+        return;
     if (t->levels > 1) {
         build_mips(s_decode, w, h, t->levels);
         tex_upload_levels(t, s_decode, (uint32_t)chain_texels(w, h, t->levels) * 4, 0, layer, t->levels);
         return;
     }
     tex_upload(t, s_decode, w * h * 4, 0, layer);
+}
+
+static uint32_t s_xr_streamed;
+
+static uint32_t s_stream_levels; /* mip levels a linear sampled image may have */
+
+static int tex_stream_on(void)
+{
+    static int on = -1;
+    if (on < 0) {
+        const char *e = getenv("NFSU2_VR_STREAM_TEX");
+        VkFormatProperties fp;
+        vkGetPhysicalDeviceFormatProperties(s_pd, VK_FORMAT_B8G8R8A8_UNORM, &fp);
+        VkFormatFeatureFlags need = VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT |
+                                    VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT;
+        on = !(e && *e == '0') && (fp.linearTilingFeatures & need) == need;
+        VkImageFormatProperties ip;
+        if (on && vkGetPhysicalDeviceImageFormatProperties(s_pd, VK_FORMAT_B8G8R8A8_UNORM, VK_IMAGE_TYPE_2D,
+                VK_IMAGE_TILING_LINEAR, VK_IMAGE_USAGE_SAMPLED_BIT, 0, &ip) == VK_SUCCESS)
+            s_stream_levels = ip.maxMipLevels;
+        LOGE("streamed textures (host-written linear images) %s, up to %u mip levels\n", on ? "on" :
+             (e && *e == '0') ? "off" : "unsupported", s_stream_levels);
+    }
+    return on;
+}
+
+static int tex_stream_make(VkTex *t)
+{
+    for (int k = 0; k < 3; k++) {
+        VkImageCreateInfo ci = { VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
+        VkImageViewCreateInfo vi = { VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO };
+        VkImageSubresource sub = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0 };
+        VkSubresourceLayout lay;
+        VkMemoryRequirements rq;
+        void *map = NULL;
+        ci.imageType = VK_IMAGE_TYPE_2D;
+        ci.format = VK_FORMAT_B8G8R8A8_UNORM;
+        ci.extent = (VkExtent3D){ t->w, t->h, 1 };
+        ci.mipLevels = t->levels; ci.arrayLayers = 1;
+        ci.samples = VK_SAMPLE_COUNT_1_BIT;
+        ci.tiling = VK_IMAGE_TILING_LINEAR;
+        ci.usage = VK_IMAGE_USAGE_SAMPLED_BIT;
+        ci.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        if (vkCreateImage(s_dev, &ci, NULL, &t->simg[k]) != VK_SUCCESS) { t->simg[k] = VK_NULL_HANDLE; goto fail; }
+        vkGetImageMemoryRequirements(s_dev, t->simg[k], &rq);
+        t->smem[k] = alloc_mem(rq, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+        if (!t->smem[k] || vkBindImageMemory(s_dev, t->simg[k], t->smem[k], 0) != VK_SUCCESS ||
+            vkMapMemory(s_dev, t->smem[k], 0, VK_WHOLE_SIZE, 0, &map) != VK_SUCCESS) goto fail;
+        t->smap[k] = (uint8_t *)map;
+        for (uint32_t l = 0; l < t->levels; l++) {
+            sub.mipLevel = l;
+            vkGetImageSubresourceLayout(s_dev, t->simg[k], &sub, &lay);
+            t->soff[k][l] = lay.offset;
+            t->spitch[k][l] = lay.rowPitch;
+        }
+        vi.image = t->simg[k];
+        vi.viewType = s_multiview ? VK_IMAGE_VIEW_TYPE_2D_ARRAY : VK_IMAGE_VIEW_TYPE_2D;
+        vi.format = ci.format;
+        vi.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        vi.subresourceRange.levelCount = t->levels;
+        vi.subresourceRange.layerCount = 1;
+        if (vkCreateImageView(s_dev, &vi, NULL, &t->sview[k]) != VK_SUCCESS) { t->sview[k] = VK_NULL_HANDLE; goto fail; }
+        /* Recorded ahead of this frame; the first host write follows on a
+         * later change, after this transition has run. */
+        s_upload_target = 1;
+        image_to_general(t->simg[k], VK_IMAGE_ASPECT_COLOR_BIT);
+        s_upload_target = 0;
+    }
+    t->base_view = t->view;
+    t->stream = 1;
+    t->snext = 0;
+    LOGE("texture %08X format %02X %ux%u (%u levels) streamed: rewritten %u times in a row\n",
+         t->va, t->color, t->w, t->h, t->levels, t->streak);
+    return 1;
+fail:
+    for (int k = 0; k < 3; k++) {
+        if (t->sview[k]) vkDestroyImageView(s_dev, t->sview[k], NULL);
+        if (t->simg[k]) vkDestroyImage(s_dev, t->simg[k], NULL);
+        if (t->smem[k]) vkFreeMemory(s_dev, t->smem[k], NULL);
+        t->sview[k] = VK_NULL_HANDLE; t->simg[k] = VK_NULL_HANDLE; t->smem[k] = VK_NULL_HANDLE;
+    }
+    t->streak = 0;
+    return 0;
+}
+
+static int tex_stream_write(VkTex *t, uint32_t va)
+{
+    uint32_t k = t->snext, y, l, lw = t->w, lh = t->h;
+    const uint32_t *src = s_decode;
+    if (!tex_decode(t, va)) return 0;
+    if (t->levels > 1) build_mips(s_decode, t->w, t->h, t->levels);
+    for (l = 0; l < t->levels; l++) {
+        for (y = 0; y < lh; y++)
+            memcpy(t->smap[k] + t->soff[k][l] + (size_t)y * t->spitch[k][l], src + (size_t)y * lw, (size_t)lw * 4);
+        src += (size_t)lw * lh;
+        lw = lw > 1 ? lw / 2 : 1;
+        lh = lh > 1 ? lh / 2 : 1;
+    }
+    t->snext = (k + 1) % 3;
+    t->view = t->sview[k];
+    ++s_xr_streamed;
+    return 1;
 }
 
 /* face: bytes per cube face (cube_face_bytes), 0 for a 2D texture;
@@ -2034,6 +2183,17 @@ static VkImageView tex_get(uint32_t va, uint32_t color, uint32_t w, uint32_t h, 
         tex_free(t);
         t = NULL;
     }
+    if (t && !face && fmt == VK_FORMAT_B8G8R8A8_UNORM && color != 0x12) {
+        t->streak = s_frame - t->changed <= 4 ? t->streak + 1 : 1;
+        t->changed = s_frame;
+        if (t->stream && tex_stream_write(t, va)) {
+            t->hash = hash;
+            t->used = t->checked = s_frame;
+            return t->view;
+        }
+        if (!t->stream && t->streak >= 3 && tex_stream_on() && t->levels <= s_stream_levels && t->levels <= 16)
+            tex_stream_make(t);         /* this change still uploads */
+    }
     if (!t) {
         for (i = 0; i < s_tex_limit; i++) {
             VkTex *c = &s_tex[i];
@@ -2045,6 +2205,7 @@ static VkImageView tex_get(uint32_t va, uint32_t color, uint32_t w, uint32_t h, 
             tex_free(t);
         t->va = va; t->color = color; t->w = w; t->h = h; t->pitch = pitch; t->fmt = fmt;
         t->face = face; t->levels = levels;
+        t->changed = s_frame; t->streak = 1;
         VT("texture %08X fmt %02X %ux%u pitch %u%s\n", va, color, w, h, pitch,
            face ? " cube" : "");
         s_upload_target = 1;
@@ -3702,8 +3863,13 @@ static int initialize_renderer(void)
         VkExtensionProperties *extensions=calloc(count, sizeof *extensions);
         int supported=0;
         if (extensions && vkEnumerateDeviceExtensionProperties(s_pd, NULL, &count, extensions)==VK_SUCCESS)
-            for(uint32_t j=0;j<count;++j)
+            for(uint32_t j=0;j<count;++j) {
                 if(!strcmp(extensions[j].extensionName,VK_KHR_FRAGMENT_SHADING_RATE_EXTENSION_NAME)) supported=1;
+                if(strstr(extensions[j].extensionName,"fragment_density_map") ||
+                   strstr(extensions[j].extensionName,"tile_properties") ||
+                   strstr(extensions[j].extensionName,"QCOM"))
+                    LOGE("device extension %s v%u\n",extensions[j].extensionName,extensions[j].specVersion);
+            }
         free(extensions);
         if (supported) {
             VkPhysicalDeviceFeatures2 features={VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
@@ -3725,9 +3891,12 @@ static int initialize_renderer(void)
                 if(available) {
                     for(uint32_t j=0;j<num;++j) available[j].sType=VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_KHR;
                     if(get_rates(s_pd,&num,available)==VK_SUCCESS)
-                        for(uint32_t j=0;j<num;++j)
+                        for(uint32_t j=0;j<num;++j) {
                             if(available[j].fragmentSize.width==2 && available[j].fragmentSize.height==2 &&
                                (available[j].sampleCounts&VK_SAMPLE_COUNT_1_BIT)) rate2=1;
+                            if(available[j].sampleCounts&VK_SAMPLE_COUNT_1_BIT)
+                                s_rate_mask|=1u<<((available[j].fragmentSize.width>>1)*4+(available[j].fragmentSize.height>>1));
+                        }
                     free(available);
                 }
             }
@@ -6566,9 +6735,9 @@ static void vk_flip(void)
             LOGE("XR passes/frame: %.1f rendering, %.1f feedback copies (%.1f MB), %.1f unused feedback bindings\n",
                  s_xr_passes/120.0,s_xr_snapshots/120.0,s_xr_snapshot_pixels*4.0/(120.0*1048576.0),s_xr_unused_feedback/120.0);
             s_xr_passes=s_xr_snapshots=s_xr_unused_feedback=0;
-            LOGE("XR pass resumes/frame: %.1f (texture copies inside a pass %.1f, new images inside a pass %.1f); texture uploads/frame %.1f\n",
-                 s_xr_resumes/120.0,s_xr_upload_breaks/120.0,s_xr_image_breaks/120.0,s_xr_uploads/120.0);
-            s_xr_resumes=s_xr_upload_breaks=s_xr_image_breaks=s_xr_uploads=0;
+            LOGE("XR pass resumes/frame: %.1f (texture copies inside a pass %.1f, new images inside a pass %.1f); texture uploads/frame %.1f, streamed %.1f\n",
+                 s_xr_resumes/120.0,s_xr_upload_breaks/120.0,s_xr_image_breaks/120.0,s_xr_uploads/120.0,s_xr_streamed/120.0);
+            s_xr_resumes=s_xr_upload_breaks=s_xr_image_breaks=s_xr_uploads=s_xr_streamed=0;
             if(s_mirror_stats[0])
                 LOGE("XR cockpit mirror: %u frames, %u without image, %u without camera\n",
                      s_mirror_stats[0],s_mirror_stats[1],s_mirror_stats[2]);
