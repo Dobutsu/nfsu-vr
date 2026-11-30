@@ -1,0 +1,44 @@
+# wheel.ini for the generic HID wheel driver (hidwheel) in the NFSU VR wheel APK.
+# Not needed when the automatic mapping works. Put it on the headset at
+#   /sdcard/Android/data/org.nfsu1.quest/files/wheel.ini
+# e.g. adb push wheel.ini /sdcard/Android/data/org.nfsu1.quest/files/wheel.ini
+# and restart the game. The log shows what the driver found: adb logcat -s SDL | grep hidwheel
+#
+# Sections: [*] for every device, [vvvv:pppp] (USB vendor:product id from the log) for one device.
+# A device section also makes the driver take a device it would not recognise as a wheel.
+
+[*]
+# claim_all = 1          # take every USB HID joystick, not only wheels
+# steer_comp = 24        # % of the game's stick dead zone pre-compensated (0 = raw steering)
+# log = raw              # log every raw input report (big log)
+
+# [1234:abcd]
+# Axes by HID name: X Y Z Rx Ry Rz Slider Dial Wheel Steering Accelerator Brake Clutch Throttle Rudder,
+# "Z#2" for the second Z, a0 a1 ... for axes by order; "none" to switch one off, "auto" to detect it.
+# steering = X
+# throttle = Rz
+# brake = Y
+# clutch = none
+# combined = Y           # one axis for both pedals: throttle on one side, brake on the other
+# invert = throttle brake  # roles to flip (pedal direction is otherwise taken from the rest position)
+#
+# Buttons by HID number (1-based, the log prints "button N down"):
+# targets: a b x y lb rb back start guide l3 r3 up down left right gear_up gear_down gear1..gear7 none
+# Defaults (PlayStation-style DirectInput order): 1 x, 2 a, 3 b, 4 y, 5 gear_down, 6 gear_up,
+# 7 lb, 8 rb, 9 back, 10 start, 11 l3, 12 r3, 13 guide.
+# In NFSU VR: a handbrake, b nitrous, start pause, gear_up/gear_down shift.
+# button5 = gear_down
+# button6 = gear_up
+#
+# H shifter: give each gear its button; the driver turns gear changes into up/down shifts
+# (manual gearbox in the game; the first gear engaged is counted from 1st).
+# button15 = gear1
+# button16 = gear2
+# button17 = gear3
+# button18 = gear4
+# button19 = gear5
+# button20 = gear6
+
+# Testing the driver with a Logitech G29/G923: take it away from the Logitech driver.
+# [046d:c266]
+# takeover = 1

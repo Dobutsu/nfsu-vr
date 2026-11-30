@@ -1,13 +1,16 @@
-SDL 2.32.10 (5d24957) as shipped in tools/nfsu-wheel: lg4ff HIDAPI driver tuned for NFSU VR
-(24% deadzone pre-compensation, range follows vr-settings.ini, Quest Touch pads ignored).
-Also drives the WingMan Formula Force GP (046d:c293), not yet tested on hardware.
-Generic version: lg4ff-hid/patches/sdl2-lg4ff-hidapi-driver.diff.
+SDL 2.32.10 (5d24957) as shipped in tools/nfsu-wheel, two HIDAPI wheel drivers for NFSU VR:
+- lg4ff: Logitech G29/G923 (24% deadzone pre-compensation, range follows vr-settings.ini, Quest Touch
+  pads ignored) and WingMan Formula Force GP (046d:c293), the latter not yet tested on hardware.
+  Generic version: lg4ff-hid/patches/sdl2-lg4ff-hidapi-driver.diff.
+- hidwheel: any other HID wheel / pedals / shifter, mapped from its report descriptor, tunable in
+  wheel.ini (SDL_hidapi_wheel.c, core in SDL_hidapi_wheel_core.h, test in tools/nfsu-wheel/test).
+  Needs the HIDDeviceUSB report descriptor patch (tools/nfsu-wheel/patch_hid_usb.py).
 
 diff --git a/include/SDL_hints.h b/include/SDL_hints.h
-index 6713d01..00b8a0d 100644
+index 6713d01..39e2643 100644
 --- a/include/SDL_hints.h
 +++ b/include/SDL_hints.h
-@@ -1048,6 +1048,11 @@ extern "C" {
+@@ -1048,6 +1048,16 @@ extern "C" {
   */
  #define SDL_HINT_JOYSTICK_HIDAPI_STADIA "SDL_JOYSTICK_HIDAPI_STADIA"
  
@@ -15,6 +18,11 @@ index 6713d01..00b8a0d 100644
 + * Whether the HIDAPI driver for Logitech G29/G923 wheels should be used (Wheel VR fork, on by default).
 + */
 +#define SDL_HINT_JOYSTICK_HIDAPI_LG4FF "SDL_JOYSTICK_HIDAPI_LG4FF"
++
++/**
++ * Whether the generic HIDAPI racing wheel driver should be used (NFSU VR fork, on by default).
++ */
++#define SDL_HINT_JOYSTICK_HIDAPI_WHEEL "SDL_JOYSTICK_HIDAPI_WHEEL"
 +
  /**
   * A variable controlling whether the HIDAPI driver for Bluetooth Steam
@@ -39,12 +47,39 @@ index 36e521e..173a813 100644
  #ifdef __WIN32__
      if (SDL_GetHintBoolean("SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD", SDL_FALSE) &&
          SDL_GetHintBoolean("STEAM_COMPAT_PROTON", SDL_FALSE)) {
+diff --git a/src/joystick/SDL_joystick.c b/src/joystick/SDL_joystick.c
+index e968288..e8eb295 100644
+--- a/src/joystick/SDL_joystick.c
++++ b/src/joystick/SDL_joystick.c
+@@ -2896,7 +2896,7 @@ SDL_bool SDL_IsJoystickVirtual(SDL_JoystickGUID guid)
+     return (guid.data[14] == 'v') ? SDL_TRUE : SDL_FALSE;
+ }
+ 
+-static SDL_bool SDL_IsJoystickWheel(Uint16 vendor_id, Uint16 product_id)
++SDL_bool SDL_IsJoystickWheel(Uint16 vendor_id, Uint16 product_id)
+ {
+     return SDL_VIDPIDInList(vendor_id, product_id, &wheel_devices);
+ }
+diff --git a/src/joystick/SDL_joystick_c.h b/src/joystick/SDL_joystick_c.h
+index 3107d3f..563185c 100644
+--- a/src/joystick/SDL_joystick_c.h
++++ b/src/joystick/SDL_joystick_c.h
+@@ -98,6 +98,9 @@ extern SDL_bool SDL_JoystickGUIDUsesVersion(SDL_JoystickGUID guid);
+ /* Function to return whether a joystick is an Xbox One controller */
+ extern SDL_bool SDL_IsJoystickXboxOne(Uint16 vendor_id, Uint16 product_id);
+ 
++/* Function to return whether a joystick is a known racing wheel (NFSU VR fork: used by the hidwheel driver) */
++extern SDL_bool SDL_IsJoystickWheel(Uint16 vendor_id, Uint16 product_id);
++
+ /* Function to return whether a joystick is an Xbox One Elite controller */
+ extern SDL_bool SDL_IsJoystickXboxOneElite(Uint16 vendor_id, Uint16 product_id);
+ 
 diff --git a/src/joystick/hidapi/SDL_hidapi_lg4ff.c b/src/joystick/hidapi/SDL_hidapi_lg4ff.c
 new file mode 100644
-index 0000000..b54f22e
+index 0000000..0349182
 --- /dev/null
 +++ b/src/joystick/hidapi/SDL_hidapi_lg4ff.c
-@@ -0,0 +1,666 @@
+@@ -0,0 +1,671 @@
 +/*
 +  Simple DirectMedia Layer
 +  Copyright (C) 2025 Simon Wood <simon@mungewell.org>
@@ -226,6 +261,11 @@ index 0000000..b54f22e
 +        /* The G923 has extra HID interfaces; the wheel and its output endpoint are on interface 0 */
 +        return SDL_FALSE;
 +    }
++#ifdef SDL_JOYSTICK_HIDAPI_WHEEL
++    if (HIDAPI_DriverWheel_Takeover(vendor_id, product_id)) {
++        return SDL_FALSE; /* wheel.ini hands this wheel to the generic driver (testing) */
++    }
++#endif
 +    if (product_id == USB_DEVICE_ID_LOGITECH_G923_PS_WHEEL) {
 +        /* PlayStation mode: claim it so it gets opened, ask it to re-enumerate as 046d:c266,
 +           then let go of this instance */
@@ -711,8 +751,1502 @@ index 0000000..b54f22e
 +#endif /* SDL_JOYSTICK_HIDAPI_LG4FF */
 +
 +#endif /* SDL_JOYSTICK_HIDAPI */
+diff --git a/src/joystick/hidapi/SDL_hidapi_wheel.c b/src/joystick/hidapi/SDL_hidapi_wheel.c
+new file mode 100644
+index 0000000..6879b8d
+--- /dev/null
++++ b/src/joystick/hidapi/SDL_hidapi_wheel.c
+@@ -0,0 +1,494 @@
++/*
++  Simple DirectMedia Layer
++  Copyright (C) 1997-2025 Sam Lantinga <slouken@libsdl.org>
++
++  This software is provided 'as-is', without any express or implied
++  warranty.  In no event will the authors be held liable for any damages
++  arising from the use of this software.
++
++  Permission is granted to anyone to use this software for any purpose,
++  including commercial applications, and to alter it and redistribute it
++  freely, subject to the following restrictions:
++
++  1. The origin of this software must not be misrepresented; you must not
++     claim that you wrote the original software. If you use this software
++     in a product, an acknowledgment in the product documentation would be
++     appreciated but is not required.
++  2. Altered source versions must be plainly marked as such, and must not be
++     misrepresented as being the original software.
++  3. This notice may not be removed or altered from any source distribution.
++*/
++
++/*
++  ALTERED SOURCE VERSION (NFSU VR, Dobutsu fork, not for upstream).
++  Generic HID racing wheel driver ("hidwheel") for wheels, pedals and shifters that have no
++  driver of their own (Logitech G29/G923/WingMan stay with SDL_hidapi_lg4ff.c, which comes first).
++
++  Which devices: SDL's list of wheels (SDL_IsJoystickWheel, extendable with the
++  SDL_JOYSTICK_WHEEL_DEVICES hint), names that look like a wheel, and every device that has a
++  section in wheel.ini ([*] claim_all = 1 takes every HID joystick). Other HID devices are
++  left to Android and logged once, with the section to add.
++
++  How: reads the HID report descriptor (on Android through the patched HIDDeviceUSB, see
++  tools/nfsu-wheel/patch_hid_usb.py) and maps it as SDL_hidapi_wheel_core.h describes.
++  wheel.ini lives in the app's external files folder on Android
++  (/sdcard/Android/data/<package>/files/wheel.ini), SDL_HIDAPI_WHEEL_CONFIG overrides the path.
++  No force feedback yet; a HID PID (force feedback class) device is logged as such.
++*/
++#include "../../SDL_internal.h"
++
++#ifdef SDL_JOYSTICK_HIDAPI
++
++#include "SDL_events.h"
++#include "SDL_joystick.h"
++#include "SDL_gamecontroller.h"
++#include "SDL_timer.h"
++#include "SDL_rwops.h"
++#include "SDL_filesystem.h"
++#include "SDL_system.h"
++#include "../SDL_sysjoystick.h"
++#include "../SDL_joystick_c.h"
++#include "SDL_hidapijoystick_c.h"
++#include "SDL_hidapi_wheel_core.h"
++#include <sys/stat.h>
++
++#ifdef SDL_JOYSTICK_HIDAPI_WHEEL
++
++#define HW_CONFIG_FILE "wheel.ini"
++/* Length of a feature report request that the patched HIDDeviceUSB.getFeatureReport() turns
++   into GET_DESCRIPTOR(HID report descriptor); no real feature report is this long */
++#define HW_DESCRIPTOR_REQUEST_LEN 7981
++
++typedef struct
++{
++    HW_Desc desc;
++    HW_Config cfg;
++    HW_State st;
++    uint64_t prev_buttons;  /* for gear edges */
++    uint64_t logged_buttons;
++    int32_t logged_val[HW_MAX_ITEMS];
++    int roles_logged;
++    Uint8 last_raw[64];
++    int last_raw_len;
++} SDL_DriverWheel_Context;
++
++static char *HW_ConfigPath(void)
++{
++    const char *env = SDL_getenv("SDL_HIDAPI_WHEEL_CONFIG");
++    const char *dir = NULL;
++    char *path;
++    size_t len;
++
++    if (env && *env) {
++        return SDL_strdup(env);
++    }
++#ifdef __ANDROID__
++    dir = SDL_AndroidGetExternalStoragePath();
++#endif
++    if (!dir) {
++        return NULL;
++    }
++    len = SDL_strlen(dir) + 1 + SDL_strlen(HW_CONFIG_FILE) + 1;
++    path = (char *)SDL_malloc(len);
++    if (path) {
++        SDL_snprintf(path, len, "%s/%s", dir, HW_CONFIG_FILE);
++    }
++    return path;
++}
++
++/* wheel.ini as text, cached until the file changes */
++static const char *HW_ConfigText(void)
++{
++    static char *path = NULL;
++    static char *text = NULL;
++    static struct stat seen;
++    static SDL_bool tried_path = SDL_FALSE;
++    struct stat st;
++
++    if (!tried_path) {
++        path = HW_ConfigPath();
++        tried_path = SDL_TRUE;
++    }
++    if (!path) {
++        return NULL;
++    }
++    if (stat(path, &st) != 0) {
++        SDL_zero(st);
++    }
++    if (text && st.st_mtime == seen.st_mtime && st.st_size == seen.st_size && st.st_ino == seen.st_ino) {
++        return text;
++    }
++    seen = st;
++    SDL_free(text);
++    text = NULL;
++    if (st.st_size > 0 && st.st_size < 65536) {
++        SDL_RWops *rw = SDL_RWFromFile(path, "rb");
++        if (rw) {
++            text = (char *)SDL_malloc((size_t)st.st_size + 1);
++            if (text) {
++                size_t n = SDL_RWread(rw, text, 1, (size_t)st.st_size);
++                text[n] = '\0';
++                SDL_Log("hidwheel: config %s (%d bytes)", path, (int)n);
++            }
++            SDL_RWclose(rw);
++        }
++    }
++    if (!text) {
++        text = SDL_strdup(""); /* cache "no file" too */
++    }
++    return text;
++}
++
++static void HIDAPI_DriverWheel_RegisterHints(SDL_HintCallback callback, void *userdata)
++{
++    SDL_AddHintCallback(SDL_HINT_JOYSTICK_HIDAPI_WHEEL, callback, userdata);
++}
++
++static void HIDAPI_DriverWheel_UnregisterHints(SDL_HintCallback callback, void *userdata)
++{
++    SDL_DelHintCallback(SDL_HINT_JOYSTICK_HIDAPI_WHEEL, callback, userdata);
++}
++
++static SDL_bool HIDAPI_DriverWheel_IsEnabled(void)
++{
++    /* On by default on Android too, like lg4ff: the Android input stack gives a wheel neither
++       its pedal directions nor a usable steering curve */
++    return SDL_GetHintBoolean(SDL_HINT_JOYSTICK_HIDAPI_WHEEL,
++                              SDL_GetHintBoolean(SDL_HINT_JOYSTICK_HIDAPI, SDL_TRUE));
++}
++
++static SDL_bool HW_IsLg4ffDevice(Uint16 vendor_id, Uint16 product_id)
++{
++    /* Logitech wheels with their own driver, including the G923 PlayStation mode instance
++       that lg4ff switches and then lets go of */
++    return vendor_id == 0x046d && (product_id == 0xc24f || product_id == 0xc266 || product_id == 0xc267 || product_id == 0xc293);
++}
++
++/* wheel.ini section of a lg4ff wheel says "takeover = 1": lg4ff steps aside (SDL_hidapi_lg4ff.c) */
++SDL_bool HIDAPI_DriverWheel_Takeover(Uint16 vendor_id, Uint16 product_id)
++{
++    HW_Config cfg;
++    hw_config_parse(&cfg, HW_ConfigText(), vendor_id, product_id);
++    return (cfg.section_found && cfg.takeover) ? SDL_TRUE : SDL_FALSE;
++}
++
++static SDL_bool HIDAPI_DriverWheel_IsSupportedDevice(SDL_HIDAPI_Device *device, const char *name, SDL_GameControllerType type, Uint16 vendor_id, Uint16 product_id, Uint16 version, int interface_number, int interface_class, int interface_subclass, int interface_protocol)
++{
++    HW_Config cfg;
++    SDL_bool claim;
++
++    if (vendor_id == 0x2833 /* Meta: Quest Touch */) {
++        return SDL_FALSE;
++    }
++    if (HW_IsLg4ffDevice(vendor_id, product_id)) {
++        return HIDAPI_DriverWheel_Takeover(vendor_id, product_id) && interface_number <= 0;
++    }
++    if (interface_class != 0 && interface_class != 3) {
++        return SDL_FALSE; /* Xbox and other vendor interfaces */
++    }
++    if (interface_subclass == 1 && (interface_protocol == 1 || interface_protocol == 2)) {
++        return SDL_FALSE; /* boot keyboard / mouse */
++    }
++    hw_config_parse(&cfg, HW_ConfigText(), vendor_id, product_id);
++    claim = (cfg.section_found || cfg.claim_all || SDL_IsJoystickWheel(vendor_id, product_id) || hw_name_is_wheel(name)) ? SDL_TRUE : SDL_FALSE;
++
++    if (!claim && device) {
++        /* Once per device: tell the tester how to claim it */
++        static Uint32 logged[16];
++        static int nlogged = 0;
++        Uint32 key = ((Uint32)vendor_id << 16) | product_id;
++        int i;
++        for (i = 0; i < nlogged && logged[i] != key; ++i) {
++        }
++        if (i == nlogged) {
++            if (nlogged < (int)SDL_arraysize(logged)) {
++                logged[nlogged++] = key;
++            }
++            SDL_Log("hidwheel: %04x:%04x '%s' (interface %d, class %d/%d/%d) is not handled as a wheel; "
++                    "to use it as one, add a line [%04x:%04x] to %s",
++                    vendor_id, product_id, name ? name : "", interface_number, interface_class, interface_subclass,
++                    interface_protocol, vendor_id, product_id, HW_CONFIG_FILE);
++        }
++    }
++    return claim;
++}
++
++static int HW_GetReportDescriptor(SDL_HIDAPI_Device *device, Uint8 *out, int size)
++{
++#ifdef __ANDROID__
++    Uint8 *buf = (Uint8 *)SDL_calloc(1, HW_DESCRIPTOR_REQUEST_LEN);
++    int n, len = -1;
++    if (!buf) {
++        return -1;
++    }
++    n = SDL_hid_get_feature_report(device->dev, buf, HW_DESCRIPTOR_REQUEST_LEN);
++    if (n > 1) {
++        len = SDL_min(n - 1, size);
++        SDL_memcpy(out, buf + 1, len); /* byte 0 is the report number slot */
++    }
++    SDL_free(buf);
++    return len;
++#else
++    return SDL_Unsupported();
++#endif
++}
++
++static void HW_LogDescriptor(SDL_HIDAPI_Device *device, const HW_Desc *d, const Uint8 *raw, int len)
++{
++    char line[256];
++    int i, pos = 0;
++
++    SDL_Log("hidwheel: %04x:%04x '%s' descriptor %d bytes: %d axes, %d buttons, %d hats, report ids %s, application usage %06x%s%s",
++            device->vendor_id, device->product_id, device->name, len, d->n_axes, d->n_buttons, d->n_hats,
++            d->uses_report_ids ? "yes" : "no", d->app_usage, d->has_sim ? ", simulation controls" : "",
++            d->has_pid ? ", HID PID force feedback (not used yet)" : "");
++    for (i = 0; i < len; ++i) {
++        pos += SDL_snprintf(line + pos, sizeof(line) - pos, "%02x ", raw[i]);
++        if (pos > 3 * 32 - 1 || i == len - 1) {
++            SDL_Log("hidwheel:   %s", line);
++            pos = 0;
++        }
++    }
++    for (i = 0; i < d->n; ++i) {
++        const HW_Item *it = &d->items[i];
++        if (it->kind == HW_KIND_AXIS) {
++            SDL_Log("hidwheel:   axis %s%s report %d bit %u size %d range %d..%d", hw_axis_name(it->usage),
++                    it->dup ? "#2+" : "", it->report_id, (unsigned)it->bit_off, it->bit_size, (int)it->lmin, (int)it->lmax);
++        } else if (it->kind == HW_KIND_HAT) {
++            SDL_Log("hidwheel:   hat report %d bit %u size %d range %d..%d", it->report_id, (unsigned)it->bit_off, it->bit_size, (int)it->lmin, (int)it->lmax);
++        } else if (it->kind == HW_KIND_BUTTON_ARRAY) {
++            SDL_Log("hidwheel:   button array from %u, %d slots", (unsigned)it->usage, it->count);
++        }
++    }
++}
++
++static SDL_bool HIDAPI_DriverWheel_InitDevice(SDL_HIDAPI_Device *device)
++{
++    SDL_DriverWheel_Context *ctx;
++    Uint8 *raw;
++    int len;
++
++    ctx = (SDL_DriverWheel_Context *)SDL_calloc(1, sizeof(*ctx));
++    raw = (Uint8 *)SDL_malloc(4096);
++    if (!ctx || !raw) {
++        SDL_free(ctx);
++        SDL_free(raw);
++        SDL_OutOfMemory();
++        return SDL_FALSE;
++    }
++    device->context = ctx;
++    SDL_hid_set_nonblocking(device->dev, 1);
++
++    len = HW_GetReportDescriptor(device, raw, 4096);
++    if (len <= 0) {
++        SDL_Log("hidwheel: %04x:%04x '%s': no report descriptor (needs the patched HIDDeviceUSB), not used",
++                device->vendor_id, device->product_id, device->name);
++        SDL_free(raw);
++        return SDL_FALSE;
++    }
++    if (hw_parse_descriptor(&ctx->desc, raw, len) < 0) {
++        SDL_Log("hidwheel: descriptor parse stopped early, using what was read");
++    }
++    HW_LogDescriptor(device, &ctx->desc, raw, len);
++    SDL_free(raw);
++    if (ctx->desc.n_axes == 0) {
++        SDL_Log("hidwheel: %04x:%04x has no axes on this interface, not used", device->vendor_id, device->product_id);
++        return SDL_FALSE;
++    }
++
++    hw_config_parse(&ctx->cfg, HW_ConfigText(), device->vendor_id, device->product_id);
++    hw_state_init(&ctx->st, &ctx->cfg);
++    SDL_Log("hidwheel: %04x:%04x ready (steer comp %d%%, %s)", device->vendor_id, device->product_id, ctx->st.steer_comp,
++            ctx->cfg.section_found ? "wheel.ini section" : "automatic mapping");
++    return HIDAPI_JoystickConnected(device, NULL);
++}
++
++static int HIDAPI_DriverWheel_GetDevicePlayerIndex(SDL_HIDAPI_Device *device, SDL_JoystickID instance_id)
++{
++    return -1;
++}
++
++static void HIDAPI_DriverWheel_SetDevicePlayerIndex(SDL_HIDAPI_Device *device, SDL_JoystickID instance_id, int player_index)
++{
++}
++
++static SDL_bool HIDAPI_DriverWheel_OpenJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *joystick)
++{
++    SDL_DriverWheel_Context *ctx = (SDL_DriverWheel_Context *)device->context;
++
++    SDL_AssertJoysticksLocked();
++    hw_state_init(&ctx->st, &ctx->cfg);
++    ctx->prev_buttons = 0;
++    ctx->logged_buttons = 0;
++    ctx->roles_logged = 0;
++    joystick->nbuttons = HW_NUM_PAD_BUTTONS; /* standard HIDAPI gamepad layout */
++    joystick->naxes = SDL_CONTROLLER_AXIS_MAX;
++    joystick->epowerlevel = SDL_JOYSTICK_POWER_WIRED;
++    return SDL_TRUE;
++}
++
++static int HIDAPI_DriverWheel_RumbleJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, Uint16 low_frequency_rumble, Uint16 high_frequency_rumble)
++{
++    return SDL_Unsupported();
++}
++
++static int HIDAPI_DriverWheel_RumbleJoystickTriggers(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, Uint16 left_rumble, Uint16 right_rumble)
++{
++    return SDL_Unsupported();
++}
++
++static Uint32 HIDAPI_DriverWheel_GetJoystickCapabilities(SDL_HIDAPI_Device *device, SDL_Joystick *joystick)
++{
++    return 0;
++}
++
++static int HIDAPI_DriverWheel_SetJoystickLED(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, Uint8 red, Uint8 green, Uint8 blue)
++{
++    return SDL_Unsupported();
++}
++
++static int HIDAPI_DriverWheel_SendJoystickEffect(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, const void *data, int size)
++{
++    return SDL_Unsupported();
++}
++
++static int HIDAPI_DriverWheel_SetJoystickSensorsEnabled(SDL_HIDAPI_Device *device, SDL_Joystick *joystick, SDL_bool enabled)
++{
++    return SDL_Unsupported();
++}
++
++static void HW_LogRoles(SDL_DriverWheel_Context *ctx)
++{
++    const HW_Desc *d = &ctx->desc;
++    int r;
++    for (r = 0; r < HW_NUM_ROLES; ++r) {
++        int ix = ctx->st.role[r];
++        if (ix >= 0) {
++            SDL_Log("hidwheel: %s = %s%s (rest %d of %d..%d%s)", hw_role_names[r], hw_axis_name(d->items[ix].usage),
++                    d->items[ix].dup ? "#2+" : "", (int)ctx->st.val[ix], (int)d->items[ix].lmin, (int)d->items[ix].lmax,
++                    ctx->st.inv[r] ? ", inverted" : "");
++        } else {
++            SDL_Log("hidwheel: %s = none", hw_role_names[r]);
++        }
++    }
++}
++
++/* Changes a tester needs to settle the mapping: buttons, and axes in 10% steps */
++static void HW_LogChanges(SDL_DriverWheel_Context *ctx)
++{
++    const HW_Desc *d = &ctx->desc;
++    uint64_t changed = ctx->st.hid_buttons ^ ctx->logged_buttons;
++    int i;
++
++    for (i = 1; i <= HW_MAX_BUTTONS; ++i) {
++        if ((changed >> (i - 1)) & 1) {
++            int down = (int)((ctx->st.hid_buttons >> (i - 1)) & 1);
++            SDL_Log("hidwheel: button %d %s -> %s", i, down ? "down" : "up", hw_target_name(hw_button_target(&ctx->cfg, i)));
++        }
++    }
++    ctx->logged_buttons = ctx->st.hid_buttons;
++    for (i = 0; i < d->n; ++i) {
++        const HW_Item *it = &d->items[i];
++        int32_t step;
++        if (it->kind != HW_KIND_AXIS) {
++            continue;
++        }
++        step = (it->lmax - it->lmin) / 10;
++        if (step < 1) {
++            step = 1;
++        }
++        if (ctx->st.val[i] - ctx->logged_val[i] >= step || ctx->logged_val[i] - ctx->st.val[i] >= step) {
++            SDL_Log("hidwheel: axis %s%s %d -> %d", hw_axis_name(it->usage), it->dup ? "#2+" : "", (int)ctx->logged_val[i], (int)ctx->st.val[i]);
++            ctx->logged_val[i] = ctx->st.val[i];
++        }
++    }
++}
++
++static SDL_bool HIDAPI_DriverWheel_UpdateDevice(SDL_HIDAPI_Device *device)
++{
++    SDL_DriverWheel_Context *ctx = (SDL_DriverWheel_Context *)device->context;
++    SDL_Joystick *joystick = NULL;
++    Uint8 data[USB_PACKET_LENGTH];
++    Uint32 now = SDL_GetTicks();
++    HW_Pad pad;
++    int size, i;
++
++    if (device->num_joysticks > 0) {
++        joystick = SDL_JoystickFromInstanceID(device->joysticks[0]);
++    } else {
++        return SDL_FALSE;
++    }
++
++    while ((size = SDL_hid_read_timeout(device->dev, data, sizeof(data), 0)) > 0) {
++        int first = !ctx->st.have_report;
++        if (!hw_read_report(&ctx->st, &ctx->desc, data, size, now)) {
++            continue;
++        }
++        if (first) {
++            for (i = 0; i < ctx->desc.n; ++i) {
++                ctx->logged_val[i] = ctx->st.val[i];
++            }
++            ctx->logged_buttons = ctx->st.hid_buttons;
++            HIDAPI_DumpPacket("hidwheel: first report: size = %d", data, size);
++        }
++        if (ctx->cfg.log_raw && (size != ctx->last_raw_len || SDL_memcmp(data, ctx->last_raw, SDL_min(size, (int)sizeof(ctx->last_raw))) != 0)) {
++            HIDAPI_DumpPacket("hidwheel: raw report: size = %d", data, size);
++        }
++        ctx->last_raw_len = size;
++        SDL_memcpy(ctx->last_raw, data, SDL_min(size, (int)sizeof(ctx->last_raw)));
++        HW_LogChanges(ctx);
++    }
++    if (size < 0) {
++        HIDAPI_JoystickDisconnected(device, device->joysticks[0]);
++        return SDL_FALSE;
++    }
++
++    if (joystick) {
++        hw_compute(&ctx->st, &ctx->desc, &ctx->cfg, now, &ctx->prev_buttons, &pad);
++        if (ctx->st.settled && !ctx->roles_logged) {
++            HW_LogRoles(ctx);
++            ctx->roles_logged = 1;
++        }
++        for (i = 0; i < HW_NUM_PAD_BUTTONS; ++i) {
++            SDL_PrivateJoystickButton(joystick, (Uint8)i, (pad.buttons >> i) & 1 ? SDL_PRESSED : SDL_RELEASED);
++        }
++        for (i = 0; i < HW_NUM_PAD_AXES; ++i) {
++            SDL_PrivateJoystickAxis(joystick, (Uint8)i, pad.axis[i]);
++        }
++    }
++    return SDL_TRUE;
++}
++
++static void HIDAPI_DriverWheel_CloseJoystick(SDL_HIDAPI_Device *device, SDL_Joystick *joystick)
++{
++}
++
++static void HIDAPI_DriverWheel_FreeDevice(SDL_HIDAPI_Device *device)
++{
++}
++
++SDL_HIDAPI_DeviceDriver SDL_HIDAPI_DriverWheel = {
++    SDL_HINT_JOYSTICK_HIDAPI_WHEEL,
++    SDL_TRUE,
++    HIDAPI_DriverWheel_RegisterHints,
++    HIDAPI_DriverWheel_UnregisterHints,
++    HIDAPI_DriverWheel_IsEnabled,
++    HIDAPI_DriverWheel_IsSupportedDevice,
++    HIDAPI_DriverWheel_InitDevice,
++    HIDAPI_DriverWheel_GetDevicePlayerIndex,
++    HIDAPI_DriverWheel_SetDevicePlayerIndex,
++    HIDAPI_DriverWheel_UpdateDevice,
++    HIDAPI_DriverWheel_OpenJoystick,
++    HIDAPI_DriverWheel_RumbleJoystick,
++    HIDAPI_DriverWheel_RumbleJoystickTriggers,
++    HIDAPI_DriverWheel_GetJoystickCapabilities,
++    HIDAPI_DriverWheel_SetJoystickLED,
++    HIDAPI_DriverWheel_SendJoystickEffect,
++    HIDAPI_DriverWheel_SetJoystickSensorsEnabled,
++    HIDAPI_DriverWheel_CloseJoystick,
++    HIDAPI_DriverWheel_FreeDevice,
++};
++
++#endif /* SDL_JOYSTICK_HIDAPI_WHEEL */
++
++#endif /* SDL_JOYSTICK_HIDAPI */
+diff --git a/src/joystick/hidapi/SDL_hidapi_wheel_core.h b/src/joystick/hidapi/SDL_hidapi_wheel_core.h
+new file mode 100644
+index 0000000..71e5df9
+--- /dev/null
++++ b/src/joystick/hidapi/SDL_hidapi_wheel_core.h
+@@ -0,0 +1,988 @@
++/*
++  ALTERED SOURCE VERSION (NFSU VR, Dobutsu fork, not for upstream).
++  Core of the generic HID wheel driver (SDL_hidapi_wheel.c): HID report descriptor parser,
++  wheel.ini parser, role assignment (steering, pedals, buttons, shifter) and value conversion.
++  Plain C99 without SDL so that a host test can include it (tools/nfsu-wheel/test).
++
++  Output is the standard HIDAPI gamepad layout the NFSU VR runtime reads:
++    steering -> left stick X (dead zone pre-compensation, same as the lg4ff driver)
++    throttle / brake -> right / left trigger (also from one combined pedal axis)
++    gear up / down -> right stick up / down; an H shifter is turned into up/down pulses
++    buttons -> any gamepad button, PlayStation-style DirectInput order by default
++*/
++#ifndef SDL_HIDAPI_WHEEL_CORE_H
++#define SDL_HIDAPI_WHEEL_CORE_H
++
++#include <stdint.h>
++#include <stddef.h>
++
++#define HW_MAX_ITEMS     160
++#define HW_MAX_BUTTONS   64
++#define HW_MAX_GEARS     7
++#define HW_SETTLE_MS     300  /* pedals are classified from the values seen this long after the first report */
++#define HW_PULSE_MS      120  /* one H shifter step: gear up/down held this long, then released this long */
++#define HW_DEFAULT_STEER_COMP 24
++
++/* HID usages, page << 16 | id */
++#define HW_U(page, id) (((uint32_t)(page) << 16) | (uint32_t)(id))
++#define HW_GD_X        HW_U(1, 0x30)
++#define HW_GD_Y        HW_U(1, 0x31)
++#define HW_GD_Z        HW_U(1, 0x32)
++#define HW_GD_RX       HW_U(1, 0x33)
++#define HW_GD_RY       HW_U(1, 0x34)
++#define HW_GD_RZ       HW_U(1, 0x35)
++#define HW_GD_SLIDER   HW_U(1, 0x36)
++#define HW_GD_DIAL     HW_U(1, 0x37)
++#define HW_GD_WHEEL    HW_U(1, 0x38)
++#define HW_GD_HAT      HW_U(1, 0x39)
++#define HW_SIM_RUDDER  HW_U(2, 0xBA)
++#define HW_SIM_THROTTLE HW_U(2, 0xBB)
++#define HW_SIM_ACCEL   HW_U(2, 0xC4)
++#define HW_SIM_BRAKE   HW_U(2, 0xC5)
++#define HW_SIM_CLUTCH  HW_U(2, 0xC6)
++#define HW_SIM_STEERING HW_U(2, 0xC8)
++
++enum { HW_KIND_AXIS, HW_KIND_HAT, HW_KIND_BUTTON, HW_KIND_BUTTON_ARRAY };
++
++typedef struct
++{
++    uint8_t kind;
++    uint8_t report_id;
++    uint8_t bit_size;
++    uint8_t is_signed;
++    uint32_t bit_off;  /* from the start of the report data, report id byte included */
++    uint32_t usage;    /* axis/hat usage; button number for buttons; first button number for arrays */
++    int32_t lmin, lmax;
++    uint16_t count;    /* slots of a button array */
++    uint8_t dup;       /* 0 for the first axis with this usage, 1 for the second... */
++} HW_Item;
++
++typedef struct
++{
++    HW_Item items[HW_MAX_ITEMS];
++    int n;
++    int uses_report_ids;
++    int has_pid;        /* Physical Interface Device page (HID force feedback) */
++    int has_sim;        /* Simulation Controls page */
++    uint32_t app_usage; /* first application collection */
++    int n_axes, n_buttons, n_hats;
++} HW_Desc;
++
++/* Gamepad output, SDL_GameControllerButton / SDL_GameControllerAxis order */
++enum { HW_B_A, HW_B_B, HW_B_X, HW_B_Y, HW_B_BACK, HW_B_GUIDE, HW_B_START, HW_B_L3, HW_B_R3,
++       HW_B_LB, HW_B_RB, HW_B_UP, HW_B_DOWN, HW_B_LEFT, HW_B_RIGHT, HW_NUM_PAD_BUTTONS };
++enum { HW_A_LEFTX, HW_A_LEFTY, HW_A_RIGHTX, HW_A_RIGHTY, HW_A_LT, HW_A_RT, HW_NUM_PAD_AXES };
++
++/* Button targets in wheel.ini: 0 none, 1..15 pad buttons (HW_B_* + 1), then these */
++enum { HW_T_NONE = 0, HW_T_GEAR_UP = 16, HW_T_GEAR_DOWN, HW_T_GEAR1 /* .. HW_T_GEAR1 + 6 */ };
++
++enum { HW_ROLE_STEER, HW_ROLE_THROTTLE, HW_ROLE_BRAKE, HW_ROLE_CLUTCH, HW_ROLE_COMBINED, HW_NUM_ROLES };
++
++typedef struct
++{
++    int16_t axis[HW_NUM_PAD_AXES];
++    uint32_t buttons; /* bit per HW_B_* */
++} HW_Pad;
++
++typedef struct
++{
++    int section_found;            /* wheel.ini has a section for this device */
++    int claim_all;                /* [*] claim_all = 1 */
++    char axis[HW_NUM_ROLES][16];  /* "" = automatic, "none" = not used */
++    int invert[HW_NUM_ROLES];     /* -1 automatic */
++    int steer_comp;               /* percent, -1 default */
++    int16_t button[HW_MAX_BUTTONS + 1]; /* by HID button number, -1 default */
++    int log_raw;
++    int takeover;                 /* take a Logitech wheel away from lg4ff (to test this driver) */
++} HW_Config;
++
++typedef struct
++{
++    int32_t val[HW_MAX_ITEMS];
++    uint64_t hid_buttons;
++    int hat_dir;              /* -1 centered, 0..7 from north clockwise */
++    int have_report;
++    uint32_t first_report_ms;
++    int settled;
++    int role[HW_NUM_ROLES];   /* item index or -1 */
++    int inv[HW_NUM_ROLES];
++    float travel[HW_NUM_ROLES]; /* largest pedal travel seen, for pedals that don't reach the logical end */
++    int steer_comp;
++    int gear;                 /* last H shifter gear, 0 unknown */
++    int pending;              /* H shifter steps still to send, + up / - down */
++    int pulse_on;
++    uint32_t pulse_ms;
++} HW_State;
++
++/* ---- small helpers (no libc dependency beyond stdint) ---- */
++
++static int hw_lower(int c) { return (c >= 'A' && c <= 'Z') ? c + 32 : c; }
++
++static int hw_strieq(const char *a, const char *b)
++{
++    while (*a && *b) {
++        if (hw_lower((unsigned char)*a) != hw_lower((unsigned char)*b)) {
++            return 0;
++        }
++        ++a;
++        ++b;
++    }
++    return *a == *b;
++}
++
++static int hw_stristr(const char *hay, const char *needle)
++{
++    const char *h, *n;
++    if (!hay) {
++        return 0;
++    }
++    for (; *hay; ++hay) {
++        for (h = hay, n = needle; *h && *n && hw_lower((unsigned char)*h) == hw_lower((unsigned char)*n); ++h, ++n) {
++        }
++        if (!*n) {
++            return 1;
++        }
++    }
++    return 0;
++}
++
++static void hw_zero(void *p, size_t n)
++{
++    unsigned char *c = (unsigned char *)p;
++    while (n--) {
++        *c++ = 0;
++    }
++}
++
++/* ---- report descriptor ---- */
++
++static const struct { uint32_t usage; const char *name; } hw_axis_names[] = {
++    { HW_GD_X, "X" }, { HW_GD_Y, "Y" }, { HW_GD_Z, "Z" }, { HW_GD_RX, "Rx" }, { HW_GD_RY, "Ry" },
++    { HW_GD_RZ, "Rz" }, { HW_GD_SLIDER, "Slider" }, { HW_GD_DIAL, "Dial" }, { HW_GD_WHEEL, "Wheel" },
++    { HW_SIM_RUDDER, "Rudder" }, { HW_SIM_THROTTLE, "Throttle" }, { HW_SIM_ACCEL, "Accelerator" },
++    { HW_SIM_BRAKE, "Brake" }, { HW_SIM_CLUTCH, "Clutch" }, { HW_SIM_STEERING, "Steering" },
++};
++
++static const char *hw_axis_name(uint32_t usage)
++{
++    size_t i;
++    for (i = 0; i < sizeof(hw_axis_names) / sizeof(hw_axis_names[0]); ++i) {
++        if (hw_axis_names[i].usage == usage) {
++            return hw_axis_names[i].name;
++        }
++    }
++    return "?";
++}
++
++static int hw_is_axis_usage(uint32_t u)
++{
++    return (u >= HW_GD_X && u <= HW_GD_WHEEL) || u == HW_SIM_RUDDER || u == HW_SIM_THROTTLE ||
++           u == HW_SIM_ACCEL || u == HW_SIM_BRAKE || u == HW_SIM_CLUTCH || u == HW_SIM_STEERING;
++}
++
++static void hw_add(HW_Desc *d, const HW_Item *it)
++{
++    int i;
++    if (d->n >= HW_MAX_ITEMS) {
++        return;
++    }
++    d->items[d->n] = *it;
++    if (it->kind == HW_KIND_AXIS) {
++        for (i = 0; i < d->n; ++i) {
++            if (d->items[i].kind == HW_KIND_AXIS && d->items[i].usage == it->usage) {
++                d->items[d->n].dup++;
++            }
++        }
++        d->n_axes++;
++    } else if (it->kind == HW_KIND_HAT) {
++        d->n_hats++;
++    } else {
++        d->n_buttons += it->kind == HW_KIND_BUTTON ? 1 : 0;
++    }
++    d->n++;
++}
++
++/* Returns 0 on success, -1 on a malformed descriptor (items parsed so far are kept) */
++static int hw_parse_descriptor(HW_Desc *d, const uint8_t *p, int len)
++{
++    typedef struct { uint32_t page; int32_t lmin, lmax; uint32_t lmax_u; int lmax_size; uint32_t size, count, id; } Glob;
++    Glob g, stack[8];
++    int sp = 0;
++    uint32_t usages[64];
++    uint8_t usage_full[64];
++    int nu = 0;
++    uint32_t umin = 0, umax = 0;
++    int umin_full = 0, umax_full = 0, have_min = 0, have_max = 0;
++    uint32_t offs[256];
++    int i = 0, k;
++
++    hw_zero(d, sizeof(*d));
++    hw_zero(&g, sizeof(g));
++    hw_zero(offs, sizeof(offs));
++
++    while (i < len) {
++        uint8_t b = p[i++];
++        int sz, type, tag;
++        uint32_t u = 0;
++        int32_t s;
++
++        if (b == 0xFE) { /* long item */
++            if (i + 1 >= len) {
++                return -1;
++            }
++            i += 2 + p[i];
++            continue;
++        }
++        sz = b & 3;
++        if (sz == 3) {
++            sz = 4;
++        }
++        if (i + sz > len) {
++            return -1;
++        }
++        for (k = 0; k < sz; ++k) {
++            u |= (uint32_t)p[i + k] << (8 * k);
++        }
++        i += sz;
++        s = (int32_t)u;
++        if (sz == 1) {
++            s = (int8_t)u;
++        } else if (sz == 2) {
++            s = (int16_t)u;
++        }
++        type = (b >> 2) & 3;
++        tag = b >> 4;
++
++        if (type == 1) { /* global */
++            switch (tag) {
++            case 0: g.page = u; break;
++            case 1: g.lmin = s; break;
++            case 2: g.lmax = s; g.lmax_u = u; g.lmax_size = sz; break;
++            case 7: g.size = u; break;
++            case 8: g.id = u & 0xff; d->uses_report_ids = 1; break;
++            case 9: g.count = u; break;
++            case 10: if (sp < 8) { stack[sp++] = g; } break;
++            case 11: if (sp > 0) { g = stack[--sp]; } break;
++            default: break;
++            }
++            if (tag == 0 && u == 0x0F) {
++                d->has_pid = 1;
++            }
++            if (tag == 0 && u == 0x02) {
++                d->has_sim = 1;
++            }
++        } else if (type == 2) { /* local */
++            if (tag == 0 && nu < 64) {
++                usage_full[nu] = sz == 4;
++                usages[nu++] = u;
++            } else if (tag == 1) {
++                umin = u;
++                umin_full = sz == 4;
++                have_min = 1;
++            } else if (tag == 2) {
++                umax = u;
++                umax_full = sz == 4;
++                have_max = 1;
++            }
++        } else if (type == 0) { /* main */
++            if (tag == 10) { /* collection */
++                if (u == 1 && !d->app_usage && nu > 0) {
++                    d->app_usage = usage_full[0] ? usages[0] : HW_U(g.page, usages[0]);
++                }
++            } else if (tag == 8) { /* input */
++                int constant = u & 1, variable = (u >> 1) & 1, relative = (u >> 2) & 1;
++                int32_t lmax = g.lmax;
++                uint32_t base = (d->uses_report_ids ? 8 : 0) + offs[g.id];
++                uint32_t e;
++                if (g.lmin >= 0 && lmax < g.lmin) {
++                    lmax = (int32_t)g.lmax_u; /* 0..255 written as one byte 0xFF */
++                }
++                if (!constant && g.size > 0 && g.size <= 32) {
++                    uint32_t first = nu > 0 ? (usage_full[0] ? usages[0] : HW_U(g.page, usages[0]))
++                                            : have_min ? (umin_full ? umin : HW_U(g.page, umin)) : 0;
++                    if (!variable) {
++                        if ((first >> 16) == 9 && g.count > 0) {
++                            HW_Item it;
++                            hw_zero(&it, sizeof(it));
++                            it.kind = HW_KIND_BUTTON_ARRAY;
++                            it.report_id = (uint8_t)g.id;
++                            it.bit_size = (uint8_t)g.size;
++                            it.bit_off = base;
++                            it.usage = first & 0xffff;
++                            it.lmin = g.lmin;
++                            it.lmax = lmax;
++                            it.count = (uint16_t)(g.count > 0xffff ? 0xffff : g.count);
++                            hw_add(d, &it);
++                        }
++                    } else {
++                        for (e = 0; e < g.count && e < 256; ++e) {
++                            uint32_t us = 0;
++                            HW_Item it;
++                            if (nu > 0) {
++                                int ix = (int)e < nu ? (int)e : nu - 1;
++                                us = usage_full[ix] ? usages[ix] : HW_U(g.page, usages[ix]);
++                            } else if (have_min) {
++                                uint32_t lo = umin_full ? umin : HW_U(g.page, umin);
++                                uint32_t hi = have_max ? (umax_full ? umax : HW_U(g.page, umax)) : lo + e;
++                                us = lo + e > hi ? hi : lo + e;
++                            }
++                            hw_zero(&it, sizeof(it));
++                            it.report_id = (uint8_t)g.id;
++                            it.bit_size = (uint8_t)g.size;
++                            it.bit_off = base + e * g.size;
++                            it.lmin = g.lmin;
++                            it.lmax = lmax;
++                            it.is_signed = g.lmin < 0;
++                            if ((us >> 16) == 9 && (us & 0xffff) >= 1 && (us & 0xffff) <= HW_MAX_BUTTONS) {
++                                it.kind = HW_KIND_BUTTON;
++                                it.usage = us & 0xffff;
++                                hw_add(d, &it);
++                            } else if (us == HW_GD_HAT) {
++                                it.kind = HW_KIND_HAT;
++                                it.usage = us;
++                                hw_add(d, &it);
++                            } else if (hw_is_axis_usage(us) && !relative && g.size > 1 && lmax > g.lmin) {
++                                it.kind = HW_KIND_AXIS;
++                                it.usage = us;
++                                hw_add(d, &it);
++                            }
++                        }
++                    }
++                }
++                offs[g.id] += g.size * g.count;
++            }
++            /* every main item clears the local state */
++            nu = 0;
++            have_min = have_max = 0;
++        }
++    }
++    return 0;
++}
++
++static int32_t hw_get_bits(const uint8_t *data, int len, uint32_t bit_off, int bits, int is_signed)
++{
++    uint32_t v = 0;
++    int b;
++    for (b = 0; b < bits && b < 32; ++b) {
++        uint32_t pos = bit_off + (uint32_t)b;
++        if ((int)(pos >> 3) >= len) {
++            break;
++        }
++        if ((data[pos >> 3] >> (pos & 7)) & 1) {
++            v |= 1u << b;
++        }
++    }
++    if (is_signed && bits > 0 && bits < 32 && ((v >> (bits - 1)) & 1)) {
++        v |= ~0u << bits;
++    }
++    return (int32_t)v;
++}
++
++/* ---- wheel.ini ---- */
++
++static const char *hw_target_names[] = {
++    "none", "a", "b", "x", "y", "back", "guide", "start", "l3", "r3", "lb", "rb", "up", "down", "left", "right",
++    "gear_up", "gear_down", "gear1", "gear2", "gear3", "gear4", "gear5", "gear6", "gear7"
++};
++static const char *hw_role_names[HW_NUM_ROLES] = { "steering", "throttle", "brake", "clutch", "combined" };
++
++static int hw_target_from_name(const char *s)
++{
++    size_t i;
++    for (i = 0; i < sizeof(hw_target_names) / sizeof(hw_target_names[0]); ++i) {
++        if (hw_strieq(s, hw_target_names[i])) {
++            return (int)i;
++        }
++    }
++    return -1;
++}
++
++static const char *hw_target_name(int t)
++{
++    return (t >= 0 && t < (int)(sizeof(hw_target_names) / sizeof(hw_target_names[0]))) ? hw_target_names[t] : "?";
++}
++
++/* PlayStation-style DirectInput order used by most budget wheels:
++   1 Square, 2 Cross, 3 Circle, 4 Triangle, 5 L1 / left paddle, 6 R1 / right paddle, 7 L2, 8 R2,
++   9 Select/Share, 10 Start/Options, 11 L3, 12 R3, 13 PS/Home */
++static int hw_default_button(int n)
++{
++    static const int8_t map[14] = { HW_T_NONE, HW_B_X + 1, HW_B_A + 1, HW_B_B + 1, HW_B_Y + 1, HW_T_GEAR_DOWN, HW_T_GEAR_UP,
++                                    HW_B_LB + 1, HW_B_RB + 1, HW_B_BACK + 1, HW_B_START + 1, HW_B_L3 + 1, HW_B_R3 + 1, HW_B_GUIDE + 1 };
++    return (n >= 1 && n <= 13) ? map[n] : HW_T_NONE;
++}
++
++static void hw_config_defaults(HW_Config *c)
++{
++    int i;
++    hw_zero(c, sizeof(*c));
++    for (i = 0; i < HW_NUM_ROLES; ++i) {
++        c->invert[i] = -1;
++    }
++    c->steer_comp = -1;
++    for (i = 0; i <= HW_MAX_BUTTONS; ++i) {
++        c->button[i] = -1;
++    }
++}
++
++static void hw_copy_word(char *dst, size_t cap, const char *s, size_t n)
++{
++    size_t k;
++    for (k = 0; k < n && k + 1 < cap; ++k) {
++        dst[k] = s[k];
++    }
++    dst[k] = '\0';
++}
++
++static int hw_atoi(const char *s)
++{
++    int v = 0, neg = 0;
++    if (*s == '-') {
++        neg = 1;
++        ++s;
++    }
++    while (*s >= '0' && *s <= '9') {
++        v = v * 10 + (*s++ - '0');
++    }
++    return neg ? -v : v;
++}
++
++static int hw_hex4(const char *s, uint16_t *out)
++{
++    int k, v = 0;
++    for (k = 0; k < 4; ++k) {
++        int c = hw_lower((unsigned char)s[k]);
++        if (c >= '0' && c <= '9') {
++            v = v * 16 + c - '0';
++        } else if (c >= 'a' && c <= 'f') {
++            v = v * 16 + c - 'a' + 10;
++        } else {
++            return 0;
++        }
++    }
++    *out = (uint16_t)v;
++    return 1;
++}
++
++static void hw_config_apply(HW_Config *c, const char *key, const char *val)
++{
++    int i;
++    for (i = 0; i < HW_NUM_ROLES; ++i) {
++        if (hw_strieq(key, hw_role_names[i])) {
++            hw_copy_word(c->axis[i], sizeof(c->axis[i]), val, 15);
++            if (hw_strieq(val, "auto")) {
++                c->axis[i][0] = '\0';
++            }
++            return;
++        }
++    }
++    if (hw_strieq(key, "invert")) {
++        /* list of roles, separated by spaces or commas; "none" clears */
++        const char *s = val;
++        for (i = 0; i < HW_NUM_ROLES; ++i) {
++            c->invert[i] = 0;
++        }
++        while (*s) {
++            char w[16];
++            size_t n = 0;
++            while (*s == ' ' || *s == ',' || *s == '\t') {
++                ++s;
++            }
++            while (s[n] && s[n] != ' ' && s[n] != ',' && s[n] != '\t') {
++                ++n;
++            }
++            if (!n) {
++                break;
++            }
++            hw_copy_word(w, sizeof(w), s, n);
++            for (i = 0; i < HW_NUM_ROLES; ++i) {
++                if (hw_strieq(w, hw_role_names[i])) {
++                    c->invert[i] = 1;
++                }
++            }
++            s += n;
++        }
++    } else if (hw_strieq(key, "steer_comp")) {
++        int v = hw_atoi(val);
++        c->steer_comp = v < 0 ? 0 : v > 50 ? 50 : v;
++    } else if (hw_strieq(key, "claim_all")) {
++        c->claim_all = hw_atoi(val) != 0;
++    } else if (hw_strieq(key, "takeover")) {
++        c->takeover = hw_atoi(val) != 0;
++    } else if (hw_strieq(key, "log")) {
++        c->log_raw = hw_strieq(val, "raw");
++    } else if (hw_lower((unsigned char)key[0]) == 'b' && hw_lower((unsigned char)key[1]) == 'u' && hw_lower((unsigned char)key[5]) == 'n' && key[6] >= '0' && key[6] <= '9') {
++        int n = hw_atoi(key + 6), t = hw_target_from_name(val);
++        if (n >= 1 && n <= HW_MAX_BUTTONS && t >= 0) {
++            c->button[n] = (int16_t)t;
++        }
++    }
++}
++
++/* Two passes: [*] first, then [vvvv:pppp], so a device section overrides the defaults */
++static void hw_config_parse(HW_Config *c, const char *text, uint16_t vid, uint16_t pid)
++{
++    int pass;
++    hw_config_defaults(c);
++    if (!text) {
++        return;
++    }
++    for (pass = 0; pass < 2; ++pass) {
++        const char *line = text;
++        int active = 0;
++        while (*line) {
++            const char *end = line, *k, *ke, *v, *ve;
++            while (*end && *end != '\n') {
++                ++end;
++            }
++            k = line;
++            while (k < end && (*k == ' ' || *k == '\t')) {
++                ++k;
++            }
++            if (k < end && *k == '[') {
++                uint16_t sv, sp;
++                active = 0;
++                if (pass == 0 && k + 2 < end && k[1] == '*' && k[2] == ']') {
++                    active = 1;
++                } else if (pass == 1 && end - k >= 11 && hw_hex4(k + 1, &sv) && k[5] == ':' && hw_hex4(k + 6, &sp) && k[10] == ']' &&
++                           sv == vid && sp == pid) {
++                    active = 1;
++                    c->section_found = 1;
++                }
++            } else if (active && k < end && *k != '#' && *k != ';') {
++                char key[32] = { 0 }, val[64] = { 0 };
++                ke = k;
++                while (ke < end && *ke != '=') {
++                    ++ke;
++                }
++                if (ke < end) {
++                    v = ke + 1;
++                    while (ke > k && (ke[-1] == ' ' || ke[-1] == '\t')) {
++                        --ke;
++                    }
++                    while (v < end && (*v == ' ' || *v == '\t')) {
++                        ++v;
++                    }
++                    ve = v;
++                    /* an inline comment starts at " #" or " ;" ("Z#2" is a value) */
++                    while (ve < end && *ve != '\r' && !((*ve == '#' || *ve == ';') && (ve[-1] == ' ' || ve[-1] == '\t'))) {
++                        ++ve;
++                    }
++                    while (ve > v && (ve[-1] == ' ' || ve[-1] == '\t')) {
++                        --ve;
++                    }
++                    hw_copy_word(key, sizeof(key), k, (size_t)(ke - k));
++                    hw_copy_word(val, sizeof(val), v, (size_t)(ve - v));
++                    hw_config_apply(c, key, val);
++                }
++            }
++            line = *end ? end + 1 : end;
++        }
++    }
++}
++
++/* Axis by name from wheel.ini: X, Rz, Accelerator..., "Z#2" for the second Z, "a3" for the fourth axis */
++static int hw_find_axis(const HW_Desc *d, const char *name)
++{
++    int i, n = 0, dup = 0;
++    char base[16];
++    size_t len = 0;
++    if ((name[0] == 'a' || name[0] == 'A') && name[1] >= '0' && name[1] <= '9') {
++        int want = hw_atoi(name + 1);
++        for (i = 0; i < d->n; ++i) {
++            if (d->items[i].kind == HW_KIND_AXIS && n++ == want) {
++                return i;
++            }
++        }
++        return -1;
++    }
++    while (name[len] && name[len] != '#' && len + 1 < sizeof(base)) {
++        base[len] = name[len];
++        ++len;
++    }
++    base[len] = '\0';
++    if (name[len] == '#') {
++        dup = hw_atoi(name + len + 1) - 1;
++    }
++    for (i = 0; i < d->n; ++i) {
++        if (d->items[i].kind == HW_KIND_AXIS && d->items[i].dup == dup && hw_strieq(hw_axis_name(d->items[i].usage), base)) {
++            return i;
++        }
++    }
++    return -1;
++}
++
++static int hw_find_usage(const HW_Desc *d, uint32_t usage)
++{
++    int i;
++    for (i = 0; i < d->n; ++i) {
++        if (d->items[i].kind == HW_KIND_AXIS && d->items[i].usage == usage && d->items[i].dup == 0) {
++            return i;
++        }
++    }
++    return -1;
++}
++
++/* ---- runtime ---- */
++
++static float hw_frac(const HW_Item *it, int32_t v)
++{
++    float f = (float)((double)v - it->lmin) / (float)((double)it->lmax - it->lmin);
++    return f < 0.0f ? 0.0f : f > 1.0f ? 1.0f : f;
++}
++
++static int hw_button_target(const HW_Config *c, int n)
++{
++    if (n < 1 || n > HW_MAX_BUTTONS) {
++        return HW_T_NONE;
++    }
++    return c->button[n] >= 0 ? c->button[n] : hw_default_button(n);
++}
++
++static void hw_state_init(HW_State *st, const HW_Config *c)
++{
++    int i;
++    hw_zero(st, sizeof(*st));
++    for (i = 0; i < HW_NUM_ROLES; ++i) {
++        st->role[i] = -1;
++    }
++    st->hat_dir = -1;
++    st->steer_comp = c->steer_comp >= 0 ? c->steer_comp : HW_DEFAULT_STEER_COMP;
++}
++
++/* Reads one input report into st. Returns 1 when it belonged to the device's input fields. */
++static int hw_read_report(HW_State *st, const HW_Desc *d, const uint8_t *data, int len, uint32_t now_ms)
++{
++    int i, matched = 0;
++    uint64_t buttons = 0;
++    uint8_t id = d->uses_report_ids ? (len > 0 ? data[0] : 0) : 0;
++
++    for (i = 0; i < d->n; ++i) {
++        const HW_Item *it = &d->items[i];
++        if (it->report_id != id) {
++            continue;
++        }
++        matched = 1;
++        if (it->kind == HW_KIND_AXIS) {
++            st->val[i] = hw_get_bits(data, len, it->bit_off, it->bit_size, it->is_signed);
++        } else if (it->kind == HW_KIND_BUTTON) {
++            if (hw_get_bits(data, len, it->bit_off, it->bit_size, 0)) {
++                buttons |= 1ull << (it->usage - 1);
++            }
++        } else if (it->kind == HW_KIND_BUTTON_ARRAY) {
++            int slot;
++            for (slot = 0; slot < it->count; ++slot) {
++                int32_t v = hw_get_bits(data, len, it->bit_off + (uint32_t)slot * it->bit_size, it->bit_size, 0);
++                if (v >= it->lmin && v <= it->lmax && v != 0) {
++                    int32_t n = (int32_t)it->usage + (v - it->lmin);
++                    if (n >= 1 && n <= HW_MAX_BUTTONS) {
++                        buttons |= 1ull << (n - 1);
++                    }
++                }
++            }
++        } else if (it->kind == HW_KIND_HAT) {
++            int32_t v = hw_get_bits(data, len, it->bit_off, it->bit_size, it->is_signed);
++            int32_t span = it->lmax - it->lmin + 1;
++            if (v < it->lmin || v > it->lmax) {
++                st->hat_dir = -1;
++            } else if (span == 8) {
++                st->hat_dir = (int)(v - it->lmin);
++            } else if (span == 4) {
++                st->hat_dir = (int)(v - it->lmin) * 2;
++            } else {
++                st->hat_dir = -1;
++            }
++        }
++    }
++    if (!matched) {
++        return 0;
++    }
++    /* buttons can be split over several reports: keep the bits of the others */
++    {
++        uint64_t mine = 0;
++        for (i = 0; i < d->n; ++i) {
++            const HW_Item *it = &d->items[i];
++            if (it->report_id != id) {
++                continue;
++            }
++            if (it->kind == HW_KIND_BUTTON) {
++                mine |= 1ull << (it->usage - 1);
++            } else if (it->kind == HW_KIND_BUTTON_ARRAY) {
++                mine = ~0ull;
++            }
++        }
++        st->hid_buttons = (st->hid_buttons & ~mine) | buttons;
++    }
++    if (!st->have_report) {
++        st->have_report = 1;
++        st->first_report_ms = now_ms;
++    }
++    return 1;
++}
++
++/* Assigns steering and pedal axes. Pedals are found by their usage or, failing that, as axes
++   that rest at one end of their range; the end they rest at gives the direction. */
++static void hw_assign(HW_State *st, const HW_Desc *d, const HW_Config *c)
++{
++    int r, i;
++    int locked[HW_NUM_ROLES] = { 0 };
++    int used[HW_MAX_ITEMS] = { 0 };
++
++    for (r = 0; r < HW_NUM_ROLES; ++r) {
++        st->role[r] = -1;
++        if (c->axis[r][0]) {
++            locked[r] = 1;
++            if (!hw_strieq(c->axis[r], "none")) {
++                st->role[r] = hw_find_axis(d, c->axis[r]);
++            }
++        }
++    }
++    if (!locked[HW_ROLE_STEER]) {
++        st->role[HW_ROLE_STEER] = hw_find_usage(d, HW_SIM_STEERING);
++        if (st->role[HW_ROLE_STEER] < 0) {
++            st->role[HW_ROLE_STEER] = hw_find_usage(d, HW_GD_X);
++        }
++        if (st->role[HW_ROLE_STEER] < 0) {
++            st->role[HW_ROLE_STEER] = hw_find_usage(d, HW_GD_WHEEL);
++        }
++        for (i = 0; st->role[HW_ROLE_STEER] < 0 && i < d->n; ++i) {
++            if (d->items[i].kind == HW_KIND_AXIS) {
++                st->role[HW_ROLE_STEER] = i;
++            }
++        }
++    }
++    if (!locked[HW_ROLE_THROTTLE]) {
++        st->role[HW_ROLE_THROTTLE] = hw_find_usage(d, HW_SIM_ACCEL);
++        if (st->role[HW_ROLE_THROTTLE] < 0) {
++            st->role[HW_ROLE_THROTTLE] = hw_find_usage(d, HW_SIM_THROTTLE);
++        }
++    }
++    if (!locked[HW_ROLE_BRAKE]) {
++        st->role[HW_ROLE_BRAKE] = hw_find_usage(d, HW_SIM_BRAKE);
++    }
++    if (!locked[HW_ROLE_CLUTCH]) {
++        st->role[HW_ROLE_CLUTCH] = hw_find_usage(d, HW_SIM_CLUTCH);
++    }
++    for (r = 0; r < HW_NUM_ROLES; ++r) {
++        if (st->role[r] >= 0) {
++            used[st->role[r]] = 1;
++        }
++    }
++
++    /* Unnamed pedals: axes resting at an end of their range */
++    if (!locked[HW_ROLE_THROTTLE] && !locked[HW_ROLE_BRAKE] && !locked[HW_ROLE_COMBINED] &&
++        st->role[HW_ROLE_THROTTLE] < 0 && st->role[HW_ROLE_BRAKE] < 0) {
++        int cand[HW_MAX_ITEMS], nc = 0;
++        for (i = 0; i < d->n; ++i) {
++            float f;
++            if (d->items[i].kind != HW_KIND_AXIS || used[i]) {
++                continue;
++            }
++            f = hw_frac(&d->items[i], st->val[i]);
++            if (f < 0.15f || f > 0.85f) {
++                cand[nc++] = i;
++            }
++        }
++        if (nc >= 3) {
++            /* Logitech convention, followed by many clones: Z throttle, Rz brake, Y clutch */
++            int z = -1, rz = -1, y = -1;
++            for (i = 0; i < nc; ++i) {
++                uint32_t u = d->items[cand[i]].usage;
++                if (u == HW_GD_Z && z < 0) z = cand[i];
++                if (u == HW_GD_RZ && rz < 0) rz = cand[i];
++                if (u == HW_GD_Y && y < 0) y = cand[i];
++            }
++            if (z >= 0 && rz >= 0 && y >= 0) {
++                st->role[HW_ROLE_THROTTLE] = z;
++                st->role[HW_ROLE_BRAKE] = rz;
++                if (!locked[HW_ROLE_CLUTCH] && st->role[HW_ROLE_CLUTCH] < 0) {
++                    st->role[HW_ROLE_CLUTCH] = y;
++                }
++            } else {
++                st->role[HW_ROLE_THROTTLE] = cand[0];
++                st->role[HW_ROLE_BRAKE] = cand[1];
++                if (!locked[HW_ROLE_CLUTCH] && st->role[HW_ROLE_CLUTCH] < 0) {
++                    st->role[HW_ROLE_CLUTCH] = cand[2];
++                }
++            }
++        } else if (nc == 2) {
++            st->role[HW_ROLE_THROTTLE] = cand[0];
++            st->role[HW_ROLE_BRAKE] = cand[1];
++        } else if (nc == 1) {
++            st->role[HW_ROLE_THROTTLE] = cand[0];
++        } else {
++            /* No pedal at rest at an end: one centred axis for both pedals, Y as on most clones */
++            int y = hw_find_usage(d, HW_GD_Y);
++            if (y >= 0 && !used[y]) {
++                st->role[HW_ROLE_COMBINED] = y;
++            }
++        }
++    }
++
++    for (r = 0; r < HW_NUM_ROLES; ++r) {
++        int ix = st->role[r];
++        st->travel[r] = 0.6f;
++        if (c->invert[r] >= 0) {
++            st->inv[r] = c->invert[r];
++        } else if (ix >= 0 && r != HW_ROLE_STEER && r != HW_ROLE_COMBINED) {
++            st->inv[r] = hw_frac(&d->items[ix], st->val[ix]) > 0.5f;
++        } else {
++            st->inv[r] = 0;
++        }
++    }
++    st->settled = 1;
++}
++
++static int16_t hw_steer_out(const HW_State *st, float n)
++{
++    /* NFSU's Xbox executable removes a dead zone from each stick: encode through its inverse */
++    const float center = 0.01f;
++    float a = n < 0 ? -n : n, c = st->steer_comp / 100.0f, out;
++    long v;
++    if (st->steer_comp == 0) {
++        out = a;
++    } else if (a < center) {
++        return 0;
++    } else {
++        out = c + (1.0f - c) * (a - center) / (1.0f - center);
++    }
++    v = (long)(out * 32767.0f + 0.5f);
++    if (v > 32767) {
++        v = 32767;
++    }
++    return (int16_t)(n < 0 ? -v : v);
++}
++
++static int16_t hw_trigger(float f)
++{
++    long v;
++    f = (f - 0.03f) / 0.94f; /* small dead band at both ends */
++    f = f < 0.0f ? 0.0f : f > 1.0f ? 1.0f : f;
++    v = (long)(f * 65535.0f + 0.5f) - 32768;
++    return (int16_t)(v > 32767 ? 32767 : v);
++}
++
++static float hw_pedal(HW_State *st, const HW_Desc *d, int role)
++{
++    int ix = st->role[role];
++    float f;
++    if (ix < 0) {
++        return 0.0f;
++    }
++    f = hw_frac(&d->items[ix], st->val[ix]);
++    if (st->inv[role]) {
++        f = 1.0f - f;
++    }
++    if (f > st->travel[role]) {
++        st->travel[role] = f;
++    }
++    return f / st->travel[role];
++}
++
++/* Computes the gamepad state; call after reports and on every update (H shifter pulses are timed) */
++static void hw_compute(HW_State *st, const HW_Desc *d, const HW_Config *c, uint32_t now_ms, uint64_t *prev_hid_buttons, HW_Pad *out)
++{
++    int i, up = 0, down = 0;
++    uint64_t pressed = st->hid_buttons & ~*prev_hid_buttons;
++
++    hw_zero(out, sizeof(*out));
++    out->axis[HW_A_LT] = out->axis[HW_A_RT] = -32768;
++    if (!st->have_report) {
++        return;
++    }
++    if (!st->settled && (uint32_t)(now_ms - st->first_report_ms) >= HW_SETTLE_MS) {
++        hw_assign(st, d, c);
++    }
++
++    for (i = 1; i <= HW_MAX_BUTTONS; ++i) {
++        int t = hw_button_target(c, i);
++        int down_now = (int)((st->hid_buttons >> (i - 1)) & 1);
++        if (t >= 1 && t <= HW_NUM_PAD_BUTTONS) {
++            if (down_now) {
++                out->buttons |= 1u << (t - 1);
++            }
++        } else if (t == HW_T_GEAR_UP) {
++            up |= down_now;
++        } else if (t == HW_T_GEAR_DOWN) {
++            down |= down_now;
++        } else if (t >= HW_T_GEAR1 && t < HW_T_GEAR1 + HW_MAX_GEARS && ((pressed >> (i - 1)) & 1)) {
++            /* H shifter: the game only knows up/down, so send the difference as single steps.
++               The first gear engaged is counted from 1st, where every race starts. */
++            int g = t - HW_T_GEAR1 + 1;
++            st->pending += g - (st->gear ? st->gear : 1);
++            st->gear = g;
++        }
++    }
++    *prev_hid_buttons = st->hid_buttons;
++
++    if (st->hat_dir >= 0) {
++        int h = st->hat_dir;
++        if (h == 7 || h == 0 || h == 1) out->buttons |= 1u << HW_B_UP;
++        if (h >= 1 && h <= 3) out->buttons |= 1u << HW_B_RIGHT;
++        if (h >= 3 && h <= 5) out->buttons |= 1u << HW_B_DOWN;
++        if (h >= 5 && h <= 7) out->buttons |= 1u << HW_B_LEFT;
++    }
++
++    /* H shifter pulses */
++    if (st->pulse_on) {
++        if ((uint32_t)(now_ms - st->pulse_ms) >= HW_PULSE_MS) {
++            st->pulse_on = 0;
++            st->pulse_ms = now_ms;
++        }
++    } else if (st->pending != 0 && (uint32_t)(now_ms - st->pulse_ms) >= HW_PULSE_MS) {
++        st->pulse_on = st->pending > 0 ? 1 : -1;
++        st->pending += st->pending > 0 ? -1 : 1;
++        st->pulse_ms = now_ms;
++    }
++    if (st->pulse_on > 0) {
++        up = 1;
++    } else if (st->pulse_on < 0) {
++        down = 1;
++    }
++    out->axis[HW_A_RIGHTY] = up ? -32768 : down ? 32767 : 0;
++
++    if (!st->settled) {
++        return;
++    }
++    if (st->role[HW_ROLE_STEER] >= 0) {
++        int ix = st->role[HW_ROLE_STEER];
++        float n = hw_frac(&d->items[ix], st->val[ix]) * 2.0f - 1.0f;
++        out->axis[HW_A_LEFTX] = hw_steer_out(st, st->inv[HW_ROLE_STEER] ? -n : n);
++    }
++    if (st->role[HW_ROLE_COMBINED] >= 0) {
++        int ix = st->role[HW_ROLE_COMBINED];
++        float n = hw_frac(&d->items[ix], st->val[ix]) * 2.0f - 1.0f;
++        float thr, brk;
++        if (st->inv[HW_ROLE_COMBINED]) {
++            n = -n;
++        }
++        thr = n < -0.05f ? (-n - 0.05f) / 0.95f : 0.0f;
++        brk = n > 0.05f ? (n - 0.05f) / 0.95f : 0.0f;
++        out->axis[HW_A_RT] = hw_trigger(thr);
++        out->axis[HW_A_LT] = hw_trigger(brk);
++    }
++    if (st->role[HW_ROLE_THROTTLE] >= 0) {
++        out->axis[HW_A_RT] = hw_trigger(hw_pedal(st, d, HW_ROLE_THROTTLE));
++    }
++    if (st->role[HW_ROLE_BRAKE] >= 0) {
++        out->axis[HW_A_LT] = hw_trigger(hw_pedal(st, d, HW_ROLE_BRAKE));
++    }
++    if (st->role[HW_ROLE_CLUTCH] >= 0) {
++        (void)hw_pedal(st, d, HW_ROLE_CLUTCH); /* tracked for the log only: NFSU has no clutch */
++    }
++}
++
++/* Name looks like a wheel, pedals or shifter */
++static int hw_name_is_wheel(const char *name)
++{
++    static const char *words[] = { "wheel", "racing", "steering", "drive", "driving", "rally", "formula", "pedal", "shifter", "\xd1\x80\xd1\x83\xd0\xbb\xd1\x8c" /* руль */ };
++    size_t i;
++    for (i = 0; i < sizeof(words) / sizeof(words[0]); ++i) {
++        if (hw_stristr(name, words[i])) {
++            return 1;
++        }
++    }
++    return 0;
++}
++
++#endif /* SDL_HIDAPI_WHEEL_CORE_H */
 diff --git a/src/joystick/hidapi/SDL_hidapijoystick.c b/src/joystick/hidapi/SDL_hidapijoystick.c
-index 7bc5230..f1577a0 100644
+index 7bc5230..5a55446 100644
 --- a/src/joystick/hidapi/SDL_hidapijoystick.c
 +++ b/src/joystick/hidapi/SDL_hidapijoystick.c
 @@ -46,6 +46,9 @@ struct joystick_hwdata
@@ -725,23 +2259,38 @@ index 7bc5230..f1577a0 100644
  #ifdef SDL_JOYSTICK_HIDAPI_GAMECUBE
      &SDL_HIDAPI_DriverGameCube,
  #endif
+@@ -89,6 +92,9 @@ static SDL_HIDAPI_DeviceDriver *SDL_HIDAPI_drivers[] = {
+ #ifdef SDL_JOYSTICK_HIDAPI_XBOXONE
+     &SDL_HIDAPI_DriverXboxOne,
+ #endif
++#ifdef SDL_JOYSTICK_HIDAPI_WHEEL
++    &SDL_HIDAPI_DriverWheel, /* last: only devices no other driver takes */
++#endif
+ };
+ static int SDL_HIDAPI_numdrivers = 0;
+ static SDL_SpinLock SDL_HIDAPI_spinlock;
 diff --git a/src/joystick/hidapi/SDL_hidapijoystick_c.h b/src/joystick/hidapi/SDL_hidapijoystick_c.h
-index a461515..86e2ec4 100644
+index a461515..bba6bfb 100644
 --- a/src/joystick/hidapi/SDL_hidapijoystick_c.h
 +++ b/src/joystick/hidapi/SDL_hidapijoystick_c.h
-@@ -38,6 +38,7 @@
+@@ -38,6 +38,8 @@
  #define SDL_JOYSTICK_HIDAPI_PS4
  #define SDL_JOYSTICK_HIDAPI_PS5
  #define SDL_JOYSTICK_HIDAPI_STADIA
 +#define SDL_JOYSTICK_HIDAPI_LG4FF
++#define SDL_JOYSTICK_HIDAPI_WHEEL
  #define SDL_JOYSTICK_HIDAPI_STEAM /* Simple support for BLE Steam Controller, hint is disabled by default */
  #define SDL_JOYSTICK_HIDAPI_STEAMDECK
  #define SDL_JOYSTICK_HIDAPI_SWITCH
-@@ -142,6 +143,7 @@ extern SDL_HIDAPI_DeviceDriver SDL_HIDAPI_DriverPS4;
+@@ -142,6 +144,11 @@ extern SDL_HIDAPI_DeviceDriver SDL_HIDAPI_DriverPS4;
  extern SDL_HIDAPI_DeviceDriver SDL_HIDAPI_DriverPS5;
  extern SDL_HIDAPI_DeviceDriver SDL_HIDAPI_DriverShield;
  extern SDL_HIDAPI_DeviceDriver SDL_HIDAPI_DriverStadia;
 +extern SDL_HIDAPI_DeviceDriver SDL_HIDAPI_DriverLg4ff;
++extern SDL_HIDAPI_DeviceDriver SDL_HIDAPI_DriverWheel;
++#ifdef SDL_JOYSTICK_HIDAPI_WHEEL
++extern SDL_bool HIDAPI_DriverWheel_Takeover(Uint16 vendor_id, Uint16 product_id);
++#endif
  extern SDL_HIDAPI_DeviceDriver SDL_HIDAPI_DriverSteam;
  extern SDL_HIDAPI_DeviceDriver SDL_HIDAPI_DriverSteamDeck;
  extern SDL_HIDAPI_DeviceDriver SDL_HIDAPI_DriverSwitch;

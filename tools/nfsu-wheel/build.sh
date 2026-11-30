@@ -1,9 +1,10 @@
 #!/bin/bash
 # Builds the official NFSU-VR Quest APK (v0.6.0-preview.1) with our SDL2: lg4ff HIDAPI driver for the
-# Logitech G29 / G923 (PS/PC) and WingMan Formula Force GP, patches/sdl2-g923-lg4ff.diff on SDL
-# release-2.32.10 (the official build's SDL), plus two smali changes: the importer also accepts one known
-# default.xbe variant (patch_importer.py, classes4.dex) and SDL's HIDDeviceUSB opens HID devices without an
-# interrupt OUT endpoint (patch_hid_usb.py, classes3.dex).
+# Logitech G29 / G923 (PS/PC) and WingMan Formula Force GP, and the generic hidwheel driver for other HID
+# wheels (patches/sdl2-g923-lg4ff.diff on SDL release-2.32.10, the official build's SDL), plus two smali
+# changes: the importer also accepts one known default.xbe variant (patch_importer.py, classes4.dex) and SDL's
+# HIDDeviceUSB opens HID devices without an interrupt OUT endpoint and can read report descriptors
+# (patch_hid_usb.py, classes3.dex).
 # Only lib/arm64-v8a/libSDL2.so, classes3.dex and classes4.dex change; every other APK entry stays
 # byte-identical.
 # Output: build/wheel/NFSU-VR-wheel.apk, signed with ~/.android/wheelvr-debug.keystore (not the official
@@ -41,13 +42,14 @@ fi
 # Reset to the release, then apply the current patch, so the build always matches the file in the repo
 git -C "$SDL2" checkout -q -- . && git -C "$SDL2" clean -qfd -e build-android
 git -C "$SDL2" apply "$ROOT/patches/sdl2-g923-lg4ff.diff"
-if [ ! -f "$SDL2/build-android/build.ninja" ]; then
-  cmake -S "$SDL2" -B "$SDL2/build-android" -G Ninja \
-    -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
-    -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 -DANDROID_STL=c++_shared \
-    -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST=OFF >/dev/null
-fi
-cmake --build "$SDL2/build-android" >/dev/null
+# Configure every time: SDL's CMake lists source files when configuring, and the patch adds some
+cmake -S "$SDL2" -B "$SDL2/build-android" -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 -DANDROID_STL=c++_shared \
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST=OFF >/dev/null
+cmake --build "$SDL2/build-android" > "$W/sdl-build.log" || { tail -40 "$W/sdl-build.log" >&2; exit 1; }
+grep -E "warning: .*hidapi_(wheel|lg4ff)" "$W/sdl-build.log" >&2 || true
+"$ROOT/tools/nfsu-wheel/test/run.sh"
 
 echo "== decode APK and patch importer"
 rm -rf "$W/apk"

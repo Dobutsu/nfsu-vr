@@ -18,6 +18,7 @@
 | Патч официального APK v0.6.0: `libSDL2.so` + импортёр | `tools/nfsu-wheel/build.sh` → `build/wheel/NFSU-VR-wheel.apk` | то же |
 | Интеграция `lg4ff-hid` на стороне игры | ветка `usb-racing-wheel`, PR [DR-89/nfsu-vr#2](https://github.com/DR-89/nfsu-vr/pull/2) | собирается, юнит-тест проходит, на шлеме не запускалась |
 | WingMan Formula Force GP (`046d:c293`) в том же драйвере + `patch_hid_usb.py` (HIDDeviceUSB без OUT-эндпоинта) | ветка `wingman-ffg` | собрано 2026-11-29, руля у нас нет, отдано на внешний тест |
+| Общий драйвер `hidwheel` для любых HID-рулей, педалей и КПП + `wheel.ini` | ветка `generic-wheel` | собрано 2026-11-30, юнит-тест ядра проходит, на шлеме не запускалось |
 | Официальные APK (0.3.0, 0.6.0) и `game-manifest.json` | `build/release/` (не в git) | |
 
 Проверено в игре через сборку `tools/nfsu-wheel`: руль с компенсацией 24 % deadzone, ограничение поворота по
@@ -41,6 +42,38 @@
 - есть ли у руля interrupt OUT: если нет, `patch_hid_usb.py` шлёт FFB через SET_REPORT по control pipe
   (в логе `ffb writes: stop N, autocenter N`, отрицательное значит не дошло).
 В игре поставить поворот руля 180°. После подтверждения перенести в `lg4ff-hid` (Wheel VR).
+
+### Общий драйвер hidwheel (все рули, кроме Logitech)
+
+Запрос: Ardor Gaming Silverstone (руль, педали, КПП) от подписчика. Характеристик и VID:PID в сети нет; бюджетные
+рули этого класса обычно имеют режимы XInput/DirectInput и вибромотор вместо FFB. Вместо драйвера под каждую модель
+сделан один общий, в том же `libSDL2.so` (`SDL_hidapi_wheel.c`, ядро `SDL_hidapi_wheel_core.h`, тест
+`tools/nfsu-wheel/test/run.sh`, запускается в `build.sh`).
+
+- Какие устройства берёт: список рулей SDL (`SDL_IsJoystickWheel`: Thrustmaster, Fanatec, Moza, Simagic, PXN/DragonRise
+  и др.), имя со словами wheel/racing/drive/pedal/shifter/руль, любое устройство с секцией в `wheel.ini`,
+  `claim_all = 1` берёт все USB HID-джойстики. Остальные пишет в лог один раз со строкой, которую добавить.
+- Читает HID report descriptor (в SDL2 на Android такого вызова нет: `patch_hid_usb.py` учит
+  `HIDDeviceUSB.getFeatureReport` отдавать дескриптор на запрос длины 7981) и сам раскладывает: руль = Steering,
+  иначе X; педали = Accelerator/Brake/Clutch, иначе оси, которые через 300 мс после первого отчёта стоят у края
+  диапазона (край задаёт направление); нет таких, тогда Y как общая ось педалей. Ход педали подстраивается под
+  реальный максимум. Кнопки по умолчанию в порядке PS-style DirectInput (1 X, 2 A, 3 B, 4 Y, 5/6 передача вниз/вверх,
+  7/8 LB/RB, 9 Back, 10 Start, 11/12 L3/R3, 13 Guide), hat = крестовина.
+- H-shifter: кнопки передач в `wheel.ini` (`buttonN = gear3`), драйвер шлёт разницу импульсами вверх/вниз
+  (игра знает только «вверх/вниз»). Первая включённая передача считается от 1-й.
+- Поворот фиксирован железом руля: в игре выставить такой же угол поворота виртуального руля.
+- FFB нет. Устройство с HID PID (стандартный FFB-класс) помечается в логе, это следующий шаг.
+- `wheel.ini`: `/sdcard/Android/data/org.nfsu1.quest/files/wheel.ini`, пример `tools/nfsu-wheel/wheel.ini.example`.
+  Для проверки всей цепочки на нашем G923 без чужого руля: секция `[046d:c266]` с `takeover = 1`.
+- Режим XInput этих рулей идёт мимо драйвера (Android или SDL видят Xbox 360 pad: руль на стике, педали на курках).
+  HIDAPI-драйвер Xbox 360 в SDL на Android выключен по умолчанию, не включали.
+
+Что попросить у тестера (режим DirectInput, руль подключён к шлему, сборка `NFSU-VR-wheel.apk`):
+1. `adb logcat -c`, запустить игру, разрешить USB, покрутить руль до упора в обе стороны, нажать каждую педаль,
+   каждую кнопку и включить каждую передачу КПП по очереди.
+2. Прислать `adb logcat -d -s SDL > wheel-log.txt`. Строки `hidwheel:` дают VID:PID, дескриптор, найденные роли
+   и номера кнопок; по ним пишется `wheel.ini` или правятся умолчания.
+3. Если в логе «is not handled as a wheel»: создать `wheel.ini` с одной строкой `[vvvv:pppp]` из лога и повторить.
 
 ## Шаги
 
