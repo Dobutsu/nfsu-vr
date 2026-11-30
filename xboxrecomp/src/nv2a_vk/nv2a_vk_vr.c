@@ -142,8 +142,6 @@ static VkDescriptorUpdateTemplate s_push_template;
 static uint32_t s_template_draws;
 #endif
 static PFN_vkCmdSetVertexInputEXT     p_vertex_input;
-static PFN_vkCmdBeginRendering        p_begin_rendering;
-static PFN_vkCmdEndRendering          p_end_rendering;
 static PFN_vkCmdSetCullMode           p_cull_mode;
 static PFN_vkCmdSetFrontFace          p_front_face;
 static PFN_vkCmdSetPrimitiveTopology  p_topology;
@@ -463,6 +461,200 @@ static void xr_frame_times(uint64_t now, int race)
 }
 #endif
 
+/* ── Passes without dynamic rendering (Quest 2) ──────────────────────
+ * Quest 2's Adreno 650 driver is Vulkan 1.1 without VK_KHR_dynamic_rendering.
+ * There every pass becomes a VkRenderPass + VkFramebuffer with the same
+ * attachments, layouts, load/store ops and view mask; pipelines are built
+ * against a compatible render pass. Colour targets are always B8G8R8A8,
+ * depth is s_depth_fmt (the formats the pipelines already assume). Passes
+ * have no barriers inside them, so the implicit external dependencies are
+ * enough: begin_rendering_clear records barrier_all() before each pass.
+ * RECOMP_VK_RENDER_PASS=1 forces this path on a Vulkan 1.3 device. */
+static int s_dynamic_rendering = 1, s_pass_open;
+static PFN_vkCmdBeginRendering p_begin_rendering;
+static PFN_vkCmdEndRendering   p_end_rendering;
+
+typedef struct {
+    VkFormat depth;                   /* VK_FORMAT_UNDEFINED: colour only */
+    uint32_t view_mask;
+    VkAttachmentLoadOp color_load, depth_load, stencil_load;
+    VkAttachmentStoreOp depth_store, stencil_store;
+    VkImageLayout depth_layout;
+    VkRenderPass pass;
+} PassKey;
+typedef struct {
+    VkRenderPass pass;
+    VkImageView view[2];
+    uint32_t nview, width, height;
+    VkFramebuffer fb;
+} FbEntry;
+static PassKey s_passes[64];
+static uint32_t s_npasses;
+static FbEntry *s_fbs;
+static uint32_t s_nfbs, s_fbs_cap;
+
+static VkRenderPass pass_object(VkFormat depth, uint32_t view_mask, VkAttachmentLoadOp color_load,
+                                VkAttachmentLoadOp depth_load, VkAttachmentLoadOp stencil_load,
+                                VkAttachmentStoreOp depth_store, VkAttachmentStoreOp stencil_store,
+                                VkImageLayout depth_layout)
+{
+    PassKey key;
+    memset(&key, 0, sizeof key);
+    key.depth = depth; key.view_mask = view_mask; key.color_load = color_load;
+    if (depth != VK_FORMAT_UNDEFINED) {
+        key.depth_load = depth_load; key.stencil_load = stencil_load;
+        key.depth_store = depth_store; key.stencil_store = stencil_store;
+        key.depth_layout = depth_layout;
+    }
+    for (uint32_t i = 0; i < s_npasses; i++) {
+        PassKey k = s_passes[i];
+        k.pass = VK_NULL_HANDLE;
+        if (!memcmp(&k, &key, sizeof key)) return s_passes[i].pass;
+    }
+    VkAttachmentDescription at[2];
+    VkAttachmentReference color_ref = { 0, VK_IMAGE_LAYOUT_GENERAL };
+    VkAttachmentReference depth_ref = { 1, key.depth_layout };
+    VkSubpassDescription sub = { 0 };
+    VkRenderPassCreateInfo ci = { VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO };
+    VkRenderPassMultiviewCreateInfo mv = { VK_STRUCTURE_TYPE_RENDER_PASS_MULTIVIEW_CREATE_INFO };
+    memset(at, 0, sizeof at);
+    at[0].format = VK_FORMAT_B8G8R8A8_UNORM;
+    at[0].samples = VK_SAMPLE_COUNT_1_BIT;
+    at[0].loadOp = color_load;
+    at[0].storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    at[0].stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+    at[0].stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    at[0].initialLayout = at[0].finalLayout = VK_IMAGE_LAYOUT_GENERAL;
+    at[1].format = depth;
+    at[1].samples = VK_SAMPLE_COUNT_1_BIT;
+    at[1].loadOp = key.depth_load;
+    at[1].storeOp = key.depth_store;
+    at[1].stencilLoadOp = key.stencil_load;
+    at[1].stencilStoreOp = key.stencil_store;
+    at[1].initialLayout = at[1].finalLayout = key.depth_layout;
+    sub.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+    sub.colorAttachmentCount = 1;
+    sub.pColorAttachments = &color_ref;
+    if (depth != VK_FORMAT_UNDEFINED) sub.pDepthStencilAttachment = &depth_ref;
+    ci.attachmentCount = depth != VK_FORMAT_UNDEFINED ? 2 : 1;
+    ci.pAttachments = at;
+    ci.subpassCount = 1;
+    ci.pSubpasses = &sub;
+    if (view_mask) {
+        mv.subpassCount = 1; mv.pViewMasks = &view_mask;
+        mv.correlationMaskCount = 1; mv.pCorrelationMasks = &view_mask;
+        ci.pNext = &mv;
+    }
+    if (vkCreateRenderPass(s_dev, &ci, NULL, &key.pass) != VK_SUCCESS) {
+        LOGE("vkCreateRenderPass failed (depth format %d, view mask %u)\n", (int)depth, view_mask);
+        return VK_NULL_HANDLE;
+    }
+    if (s_npasses < sizeof s_passes / sizeof s_passes[0]) s_passes[s_npasses++] = key;
+    else LOGE("render pass table full\n");     /* still usable, just not cached */
+    return key.pass;
+}
+
+/* Pipelines: a render pass with the same attachment formats and view mask. */
+static void pipeline_rendering(VkGraphicsPipelineCreateInfo *ci, const VkPipelineRenderingCreateInfo *rci)
+{
+    if (s_dynamic_rendering) { ci->pNext = rci; return; }
+    ci->pNext = rci->pNext;
+    ci->renderPass = pass_object(rci->depthAttachmentFormat, rci->viewMask, VK_ATTACHMENT_LOAD_OP_LOAD,
+                                 VK_ATTACHMENT_LOAD_OP_LOAD, VK_ATTACHMENT_LOAD_OP_LOAD,
+                                 VK_ATTACHMENT_STORE_OP_STORE, VK_ATTACHMENT_STORE_OP_STORE,
+                                 VK_IMAGE_LAYOUT_GENERAL);
+    ci->subpass = 0;
+}
+
+static VkFramebuffer pass_framebuffer(VkRenderPass pass, const VkImageView *view, uint32_t nview,
+                                      uint32_t width, uint32_t height)
+{
+    for (uint32_t i = 0; i < s_nfbs; i++) {
+        FbEntry *e = &s_fbs[i];
+        if (e->pass == pass && e->nview == nview && e->width == width && e->height == height &&
+            e->view[0] == view[0] && (nview < 2 || e->view[1] == view[1]))
+            return e->fb;
+    }
+    VkFramebufferCreateInfo ci = { VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO };
+    VkFramebuffer fb;
+    ci.renderPass = pass;
+    ci.attachmentCount = nview;
+    ci.pAttachments = view;
+    ci.width = width;
+    ci.height = height;
+    ci.layers = 1;                    /* multiview passes need 1 */
+    if (vkCreateFramebuffer(s_dev, &ci, NULL, &fb) != VK_SUCCESS) {
+        LOGE("vkCreateFramebuffer failed (%ux%u)\n", width, height);
+        return VK_NULL_HANDLE;
+    }
+    if (s_nfbs == s_fbs_cap) {
+        uint32_t cap = s_fbs_cap ? s_fbs_cap * 2 : 64;
+        FbEntry *grown = (FbEntry *)realloc(s_fbs, cap * sizeof *grown);
+        if (!grown) return fb;        /* leaks this one; allocation failure */
+        s_fbs = grown; s_fbs_cap = cap;
+    }
+    s_fbs[s_nfbs].pass = pass;
+    s_fbs[s_nfbs].view[0] = view[0];
+    s_fbs[s_nfbs].view[1] = nview > 1 ? view[1] : VK_NULL_HANDLE;
+    s_fbs[s_nfbs].nview = nview;
+    s_fbs[s_nfbs].width = width;
+    s_fbs[s_nfbs].height = height;
+    s_fbs[s_nfbs].fb = fb;
+    s_nfbs++;
+    return fb;
+}
+
+/* A view is destroyed once the frame that retired it has finished on the
+ * GPU, so its framebuffers are idle too. */
+static void pass_forget_view(VkImageView view)
+{
+    for (uint32_t i = 0; i < s_nfbs;) {
+        FbEntry *e = &s_fbs[i];
+        if (e->view[0] == view || e->view[1] == view) {
+            vkDestroyFramebuffer(s_dev, e->fb, NULL);
+            s_fbs[i] = s_fbs[--s_nfbs];
+        } else i++;
+    }
+}
+
+static void pass_begin(VkCommandBuffer cb, const VkRenderingInfo *ri)
+{
+    if (s_dynamic_rendering) { p_begin_rendering(cb, ri); return; }
+    const VkRenderingAttachmentInfo *c = &ri->pColorAttachments[0];
+    const VkRenderingAttachmentInfo *d = ri->pDepthAttachment;
+    const VkRenderingAttachmentInfo *s = ri->pStencilAttachment;
+    VkImageView view[2] = { c->imageView, d ? d->imageView : VK_NULL_HANDLE };
+    VkClearValue clear[2];
+    VkRenderPass pass = pass_object(d ? s_depth_fmt : VK_FORMAT_UNDEFINED, ri->viewMask, c->loadOp,
+        d ? d->loadOp : VK_ATTACHMENT_LOAD_OP_DONT_CARE,
+        s ? s->loadOp : VK_ATTACHMENT_LOAD_OP_DONT_CARE,
+        d ? d->storeOp : VK_ATTACHMENT_STORE_OP_DONT_CARE,
+        s ? s->storeOp : VK_ATTACHMENT_STORE_OP_DONT_CARE,
+        d ? d->imageLayout : VK_IMAGE_LAYOUT_UNDEFINED);
+    VkFramebuffer fb = pass ? pass_framebuffer(pass, view, d ? 2 : 1, ri->renderArea.extent.width,
+                                               ri->renderArea.extent.height) : VK_NULL_HANDLE;
+    VkRenderPassBeginInfo bi = { VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO };
+    clear[0] = c->clearValue;
+    memset(&clear[1], 0, sizeof clear[1]);
+    if (d) clear[1].depthStencil.depth = d->clearValue.depthStencil.depth;
+    if (s) clear[1].depthStencil.stencil = s->clearValue.depthStencil.stencil;
+    bi.renderPass = pass;
+    bi.framebuffer = fb;
+    bi.renderArea = ri->renderArea;
+    bi.clearValueCount = d ? 2 : 1;
+    bi.pClearValues = clear;
+    if (!fb) { LOGE("pass skipped: no render pass or framebuffer\n"); return; }
+    vkCmdBeginRenderPass(cb, &bi, VK_SUBPASS_CONTENTS_INLINE);
+    s_pass_open = 1;
+}
+
+static void pass_end(VkCommandBuffer cb)
+{
+    if (s_dynamic_rendering) p_end_rendering(cb);
+    else if (s_pass_open) vkCmdEndRenderPass(cb);
+    s_pass_open = 0;
+}
+
 static void garbage_add_pipe(VkPipeline pipe);
 static void garbage_add(VkImage img, VkImageView view, VkDeviceMemory mem)
 {
@@ -488,7 +680,10 @@ static void garbage_free(Frame *f)
 {
     uint32_t i;
     for (i = 0; i < f->ngarbage; i++) {
-        if (f->garbage[i].view) vkDestroyImageView(s_dev, f->garbage[i].view, NULL);
+        if (f->garbage[i].view) {
+            if (!s_dynamic_rendering) pass_forget_view(f->garbage[i].view);
+            vkDestroyImageView(s_dev, f->garbage[i].view, NULL);
+        }
         if (f->garbage[i].image) vkDestroyImage(s_dev, f->garbage[i].image, NULL);
         if (f->garbage[i].mem) vkFreeMemory(s_dev, f->garbage[i].mem, NULL);
         if (f->garbage[i].pipe) vkDestroyPipeline(s_dev, f->garbage[i].pipe, NULL);
@@ -658,7 +853,7 @@ static void barrier_all(void)
 static void end_rendering(void)
 {
     if (s_in_render) {
-        p_end_rendering(s_cb);
+        pass_end(s_cb);
 #ifdef NFSU2_OPENXR
         gpu_pass_end();
 #endif
@@ -777,7 +972,7 @@ static void begin_rendering_clear(VkSurf *s, VkDepthBuf *d,
                    s->w==1280 && s->h==480?2:s->w<=256 && s->h<=256?3:4,
                    s->va,d?d->va:0,s->pw,s->ph,s->layers);
 #endif
-    p_begin_rendering(s_cb, &ri);
+    pass_begin(s_cb, &ri);
     ++s_render_generation;
     if (s_multiview) {
         /* Rebind pass-local state, including when switching to mono probes. */
@@ -2818,7 +3013,7 @@ static VkPipeline pipe_get(const PipeKey *k)
         rci.depthAttachmentFormat = s_depth_fmt;
         rci.stencilAttachmentFormat = s_depth_fmt;
     }
-    ci.pNext = &rci;
+    pipeline_rendering(&ci, &rci);
     ci.stageCount = 2;
     ci.pStages = st;
     ci.pVertexInputState = &vi;
@@ -3050,7 +3245,7 @@ static int initialize_renderer(void)
     VkPhysicalDeviceExtendedDynamicStateFeaturesEXT feds =
         { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT };
     VkPhysicalDeviceFeatures have;
-    const char *dext[5];
+    const char *dext[8];
 #ifdef NFSU2_OPENXR
     VkPhysicalDeviceFragmentShadingRateFeaturesKHR fsr =
         { VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FRAGMENT_SHADING_RATE_FEATURES_KHR };
@@ -3153,6 +3348,11 @@ static int initialize_renderer(void)
     }
 #endif
     vkGetPhysicalDeviceProperties(s_pd, &pp);
+    {
+        /* Quest 2 (Vulkan 1.1): render passes and VK_EXT_extended_dynamic_state instead of 1.3. */
+        const char *e = getenv("RECOMP_VK_RENDER_PASS");
+        s_dynamic_rendering = pp.apiVersion >= VK_API_VERSION_1_3 && !(e && *e == '1');
+    }
 #ifdef NFSU2_PCVR
     {
         const char *e=getenv("NFSU2_PCVR_TEXTURE_SLOTS");
@@ -3248,16 +3448,22 @@ static int initialize_renderer(void)
     fvi.vertexInputDynamicState = VK_TRUE;
     feds.extendedDynamicState = VK_TRUE;
     f13.pNext = &fvi;
-    f2.pNext = &f13;
+    feds.pNext = &fvi;
+    f2.pNext = s_dynamic_rendering ? (void *)&f13 : (void *)&feds;
     f2.features.textureCompressionBC = s_have_bc ? VK_TRUE : VK_FALSE;
     f2.features.depthClamp = s_have_depth_clamp ? VK_TRUE : VK_FALSE;
     if (!s_headless)
         dext[ndext++] = VK_KHR_SWAPCHAIN_EXTENSION_NAME;
     dext[ndext++] = VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME;
     dext[ndext++] = VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_EXTENSION_NAME;
+    if (!s_dynamic_rendering) dext[ndext++] = VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME;
+    LOGE("passes: %s\n", s_dynamic_rendering ? "dynamic rendering (Vulkan 1.3)" :
+         "render pass objects + VK_EXT_extended_dynamic_state (no Vulkan 1.3)");
 #ifdef NFSU2_OPENXR
     const char *foveation = getenv("NFSU2_VR_FOVEATION");
-    if (xr_stereo() && foveation && *foveation == '1') {
+    if (xr_stereo() && foveation && *foveation == '1' && !s_dynamic_rendering)
+        LOGE("XR fixed foveation needs dynamic rendering; using full shading\n");
+    else if (xr_stereo() && foveation && *foveation == '1') {
         uint32_t count=0;
         vkEnumerateDeviceExtensionProperties(s_pd, NULL, &count, NULL);
         VkExtensionProperties *extensions=calloc(count, sizeof *extensions);
@@ -3337,23 +3543,28 @@ static int initialize_renderer(void)
 #endif
     device_result = vkCreateDevice(s_pd, &dci, NULL, &s_dev);
     if (device_result != VK_SUCCESS) {
-        LOGE("vkCreateDevice failed (needs push descriptors, dynamic vertex input, Vulkan 1.3)\n");
+        LOGE("vkCreateDevice failed (needs push descriptors, dynamic vertex input, Vulkan 1.3 or extended dynamic state)\n");
         return 0;
     }
     vkGetDeviceQueue(s_dev, s_qfam, 0, &s_queue);
 #define GET(p, name) p = (void *)vkGetDeviceProcAddr(s_dev, name); if (!p) { LOGE("missing %s\n", name); return 0; }
     GET(p_push_desc, "vkCmdPushDescriptorSetKHR");
     GET(p_vertex_input, "vkCmdSetVertexInputEXT");
-    GET(p_begin_rendering, "vkCmdBeginRendering");
-    GET(p_end_rendering, "vkCmdEndRendering");
-    GET(p_cull_mode, "vkCmdSetCullMode");
-    GET(p_front_face, "vkCmdSetFrontFace");
-    GET(p_topology, "vkCmdSetPrimitiveTopology");
-    GET(p_depth_test, "vkCmdSetDepthTestEnable");
-    GET(p_depth_write, "vkCmdSetDepthWriteEnable");
-    GET(p_depth_op, "vkCmdSetDepthCompareOp");
-    GET(p_stencil_test, "vkCmdSetStencilTestEnable");
-    GET(p_stencil_op, "vkCmdSetStencilOp");
+    if (s_dynamic_rendering) {
+        GET(p_begin_rendering, "vkCmdBeginRendering");
+        GET(p_end_rendering, "vkCmdEndRendering");
+    }
+    /* Vulkan 1.3 core names, or the same entry points of VK_EXT_extended_dynamic_state. */
+#define GET_EDS(p, name) GET(p, s_dynamic_rendering ? name : name "EXT")
+    GET_EDS(p_cull_mode, "vkCmdSetCullMode");
+    GET_EDS(p_front_face, "vkCmdSetFrontFace");
+    GET_EDS(p_topology, "vkCmdSetPrimitiveTopology");
+    GET_EDS(p_depth_test, "vkCmdSetDepthTestEnable");
+    GET_EDS(p_depth_write, "vkCmdSetDepthWriteEnable");
+    GET_EDS(p_depth_op, "vkCmdSetDepthCompareOp");
+    GET_EDS(p_stencil_test, "vkCmdSetStencilTestEnable");
+    GET_EDS(p_stencil_op, "vkCmdSetStencilOp");
+#undef GET_EDS
 #ifdef NFSU2_OPENXR
     if(s_foveation) { GET(p_shading_rate,"vkCmdSetFragmentShadingRateKHR"); }
 #endif

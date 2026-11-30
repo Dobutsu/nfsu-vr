@@ -467,7 +467,7 @@ static VkPipeline cockpit_pipeline(int multiview,int ghost)
     rendering.viewMask=multiview?3:0; rendering.colorAttachmentCount=1;
     rendering.pColorAttachmentFormats=&color; rendering.depthAttachmentFormat=s_depth_fmt;
     VkGraphicsPipelineCreateInfo ci={VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO};
-    ci.pNext=&rendering; ci.stageCount=2; ci.pStages=stages; ci.layout=s_cockpit.layout;
+    pipeline_rendering(&ci,&rendering); ci.stageCount=2; ci.pStages=stages; ci.layout=s_cockpit.layout;
     ci.pVertexInputState=&vi; ci.pInputAssemblyState=&ia; ci.pViewportState=&viewport;
     ci.pRasterizationState=&raster; ci.pMultisampleState=&ms; ci.pDepthStencilState=&ds;
     ci.pColorBlendState=&blend; ci.pDynamicState=&dynamic;
@@ -849,7 +849,7 @@ static void cockpit_draw(VkSurf *target,int eye)
     info.renderArea.extent=(VkExtent2D){target->pw,target->ph};
     info.layerCount=1; info.viewMask=target->layers==2?3:0;
     info.colorAttachmentCount=1; info.pColorAttachments=&color; info.pDepthAttachment=&depth;
-    p_begin_rendering(s_cb,&info);
+    pass_begin(s_cb,&info);
     set_viewport(target->pw,target->ph);
     vkCmdBindPipeline(s_cb,VK_PIPELINE_BIND_POINT_GRAPHICS,s_cockpit.pipeline[target->layers==2]);
     float matrices[2][16];
@@ -1007,7 +1007,7 @@ static void cockpit_draw(VkSurf *target,int eye)
             vkCmdDraw(s_cb,6,1,QUEST_HUD_MENU_FIRST,0);
         }
     }
-    p_end_rendering(s_cb);
+    pass_end(s_cb);
     s_dyn_valid=0; s_bound_pipe=VK_NULL_HANDLE;
     ++s_render_generation;
 }
