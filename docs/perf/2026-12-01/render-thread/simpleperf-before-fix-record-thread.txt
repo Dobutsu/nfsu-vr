@@ -1,0 +1,32 @@
+Cmdline: /system/bin/simpleperf record --app org.nfsu1.quest --add-meta-info app_type=debuggable --in-app --tracepoint-events /data/local/tmp/tracepoint_events --out-fd 3 --stop-signal-fd 4 -e cpu-clock -f 2000 --duration 8 --call-graph fp
+Arch: arm64
+Event: cpu-clock (type 1, config 0)
+Samples: 15395
+Event count: 7697500000
+
+Overhead  Sample  Symbol
+18.29%    2815    vk_draw_raw_eye
+13.97%    2150    __memcpy_aarch64_simd
+8.29%     1277    syscall
+4.57%     703     tex_get
+3.59%     552     !!!0000!2537cf78b99c7faacbe9e8ee1781e9!810c66ceb7!
+3.01%     463     xbox_texture_decode
+2.95%     454     build_mips
+2.88%     443     q_vk_thread
+2.68%     412     __memcmp_aarch64
+2.62%     404     upload_vertices
+2.02%     311     __kernel_clock_gettime
+1.51%     232     !!!0000!0a322742e5a27c0e7f9a906ce0cb1f!810c66ceb7!
+1.12%     173     !!!0000!8acdfcf1f6e3fba68cdc1025befeb1!810c66ceb7!
+1.08%     167     bind_dynamic_descriptors
+0.94%     145     ready
+0.92%     141     !!!0000!daea2ea21aa5908c29cc1c3495dcef!810c66ceb7!
+0.91%     140     @plt
+0.81%     124     pend_hold
+0.75%     116     pipe_get
+0.71%     109     !!!0000!65bb4f16e1c4caf7a56f18c58bd23d!810c66ceb7!
+0.71%     109     memset
+0.68%     105     qglinternal::vkCmdSetVertexInputEXT(VkCommandBuffer_T*, unsigned int, VkVertexInputBindingDescription2EXT const*, unsigned int, VkVertexInputAttributeDescription2EXT const*)
+0.62%     96      prog_get
+0.58%     90      target
+0.57%     88      !!!0000!2811eda5a50b96d359a865efb92f8d!810c66ceb7!

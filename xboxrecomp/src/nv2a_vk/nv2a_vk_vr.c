@@ -2856,14 +2856,6 @@ static int single_instance_shader(void)
 }
 
 uint32_t nv2a_gl_program_count(void) { return s_prog_live; }
-/* The GL renderer's thread statistics; the Vulkan one records on the
- * executor's thread. */
-void nv2a_gl_queue_stats(double secs, int *gl_idle_pct, int *exec_wait_pct)
-{
-    (void)secs;
-    if (gl_idle_pct) *gl_idle_pct = 0;
-    if (exec_wait_pct) *exec_wait_pct = 0;
-}
 
 typedef struct {
     glslang_stage_t stage;
@@ -5056,6 +5048,18 @@ typedef struct {
 
 extern uint8_t *nv2a_pb_reg_dirty(void);
 static uint32_t s_regs_seen[0x2000 / 4];    /* registers as of the last draw */
+/* Recording on a thread of its own (RECOMP_VK_THREAD, end of file): the
+ * queue takes the executor's dirty blocks and marks here the blocks each
+ * record brought; a queued draw's vertex pointers point into the record, so
+ * vertex identity (instancing, stereo copies) uses the title's pointers,
+ * which the record keeps too. */
+static int s_q_on;
+static uint8_t s_q_dirty[0x2000 / 64];
+static const uint8_t *const *s_q_src;
+static uint8_t *reg_dirty(void)
+{
+    return s_q_on ? s_q_dirty : nv2a_pb_reg_dirty();
+}
 #ifdef NFSU2_OPENXR
 static int s_xr_replaying;
 static const uint8_t *s_xr_vertex_ids[NV2A_RAW_ATTRS];
@@ -5066,13 +5070,14 @@ static const uint8_t *vertex_identity(const Nv2aRawBatch *b,uint32_t a)
 #ifdef NFSU2_OPENXR
     if(s_xr_replaying || s_xr_snapshot_source) return s_xr_vertex_ids[a];
 #endif
+    if (s_q_src) return s_q_src[a];
     return b->direct[a].ptr;
 }
 
 /* Did a register a draw depends on change since the last draw? */
 static int regs_changed(const uint32_t *r)
 {
-    uint8_t *dirty = nv2a_pb_reg_dirty();
+    uint8_t *dirty = reg_dirty();
     uint32_t blk, w;
     int changed = 0;
     int replay_safe=0;
@@ -6305,7 +6310,7 @@ static XrDrawCopy *xr_copy_draw(const Nv2aRawBatch *b)
         node->geometry->valid=node->geometry->constants_valid=0;
         node->geometry->instance_root=NULL; node->geometry->instance_count=1;
     }
-    for(uint32_t a=0;a<NV2A_RAW_ATTRS;++a) node->vertex_ids[a]=b->direct[a].ptr;
+    for(uint32_t a=0;a<NV2A_RAW_ATTRS;++a) node->vertex_ids[a]=vertex_identity(b,a);
     uint8_t *dst=(uint8_t *)node+header;
     node->batch.regs=(const uint32_t *)dst; memcpy(dst,b->regs,0x2000); dst+=0x2000;
     node->batch.vp_program=(const uint32_t (*)[4])dst;
@@ -7027,8 +7032,477 @@ static const Nv2aBackend s_backend = {
     NV2A_BACKEND_RAW_DIRECT,
 };
 
+/* ── Recording on a thread of its own (RECOMP_VK_THREAD=1) ────────────
+ *
+ * Quest 3 live race, 2026-12-01: one thread at 90-96 % decodes the
+ * pushbuffer and records Vulkan one after the other (record ~10 ms, decode
+ * and vertex gathering ~3-4 ms a frame), and that thread is the frame-rate
+ * limit once the GPU is under 13.9 ms. With this on, the executor only
+ * decodes and queues; a thread of its own records and submits.
+ *
+ * The queue is the GL renderer's (nv2a_gl.c, RECOMP_GL_THREAD) and the
+ * Switch renderer's (cherepavel/nfsu1-android 99ead072): a queued draw must
+ * not point at anything the executor or the title may change once it moves
+ * on, so the executor copies the method shadow, transform program and
+ * constants (the 64/16-byte blocks that differ from what was last queued),
+ * the vertex byte ranges a draw reads, converted attributes and indices.
+ * Texture images are still read from guest memory when the recording
+ * thread gets to them; their addresses come resolved in the batch. A draw
+ * record also keeps the title's vertex pointers (vertex_identity: instancing
+ * and stereo copies compare them), and the recording thread marks the
+ * shadow blocks a record brought (reg_dirty).
+ *
+ * The executor runs at most RECOMP_VK_THREAD_FLIPS (default 1) frames
+ * ahead: it decodes frame N+1 while frame N is recorded. More only adds
+ * latency. Head tracking is applied at record time, so it is unaffected. */
+enum { Q_WRAP = 0, Q_DRAW = 1, Q_CLEAR = 2, Q_FLIP = 3 };
+/* What the executor waits for. Waking it costs a futex call, and it mostly
+ * waits for the flip limit, so the recording thread only wakes it for what
+ * it waits on (once per record was ~8 % of both threads). */
+enum { Q_WAIT_ROOM = 1, Q_WAIT_FLIP = 2 };
+typedef struct { uint32_t type, size, nreg, nprog, nconst, pad[3]; } QHdr;
+typedef struct { uint32_t idx, pad[3]; uint32_t w[16]; } QRegChunk;   /* 64 B of shadow */
+typedef struct { uint32_t idx, pad[3]; uint32_t w[4]; } QRow;         /* 16 B row */
+typedef struct {
+    Nv2aSurface s;
+    Nv2aRenderState rs;
+    int has_rs;
+    uint32_t flags, argb, zs;
+} QClear;
+
+#define Q_BYTES    (32u << 20)
+#define Q_ALIGN(x) (((x) + 15u) & ~(size_t)15u)
+#define Q_REG_WORDS  (0x2000 / 4)
+#define Q_PROG_ROWS  136
+#define Q_CONST_ROWS 192
+
+static uint8_t *s_q;
+static size_t s_q_head, s_q_tail;               /* bytes written / read, ever */
+static int s_q_consumer_waits, s_q_producer_waits, s_q_flips, s_q_flip_limit = 1;
+static pthread_mutex_t s_q_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t s_q_cv = PTHREAD_COND_INITIALIZER;
+static uint64_t s_q_dropped;
+/* For the perf report: time the recording thread sat with an empty queue,
+ * and the executor was held back (queue full, or the flip limit). ns. */
+static uint64_t s_q_idle_ns, s_q_exec_wait_ns, s_q_peak;
+
+/* Executor thread: what was last queued, and where the live shadow is. */
+static uint32_t s_q_regs[Q_REG_WORDS], s_q_prog[Q_PROG_ROWS][4];
+static float s_q_consts[Q_CONST_ROWS][4];
+static const uint32_t *s_q_live_regs;
+static uint32_t s_q_prog_gen, s_q_const_gen;
+/* Recording thread: its own copies, rebuilt from the records. */
+static uint32_t g_q_regs[Q_REG_WORDS], g_q_prog[Q_PROG_ROWS][4];
+static float g_q_consts[Q_CONST_ROWS][4];
+
+static void q_timed_wait(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    ts.tv_nsec += 2000000;
+    if (ts.tv_nsec >= 1000000000) { ts.tv_sec++; ts.tv_nsec -= 1000000000; }
+    pthread_cond_timedwait(&s_q_cv, &s_q_lock, &ts);
+}
+
+/* Room for `size` contiguous bytes; returns where to write them. */
+static uint8_t *q_reserve(size_t size)
+{
+    size_t off = s_q_head % Q_BYTES, need = size, used;
+    if (off + size > Q_BYTES)
+        need += Q_BYTES - off;                  /* the wrap filler */
+    if (Q_BYTES - (s_q_head - __atomic_load_n(&s_q_tail, __ATOMIC_ACQUIRE)) < need) {
+        uint64_t t0 = hz_now();
+        pthread_mutex_lock(&s_q_lock);
+        __atomic_store_n(&s_q_producer_waits, Q_WAIT_ROOM, __ATOMIC_SEQ_CST);
+        while (Q_BYTES - (s_q_head - __atomic_load_n(&s_q_tail, __ATOMIC_ACQUIRE)) < need)
+            q_timed_wait();
+        __atomic_store_n(&s_q_producer_waits, 0, __ATOMIC_SEQ_CST);
+        pthread_mutex_unlock(&s_q_lock);
+        __atomic_add_fetch(&s_q_exec_wait_ns, hz_now() - t0, __ATOMIC_RELAXED);
+    }
+    used = s_q_head + need - __atomic_load_n(&s_q_tail, __ATOMIC_ACQUIRE);
+    if (used > s_q_peak) s_q_peak = used;
+    if (off + size > Q_BYTES) {
+        QHdr *w = (QHdr *)(s_q + off);
+        w->type = Q_WRAP;                        /* ring has slack past the end */
+        w->size = (uint32_t)(Q_BYTES - off);
+        __atomic_store_n(&s_q_head, s_q_head + (Q_BYTES - off), __ATOMIC_RELEASE);
+        off = 0;
+    }
+    return s_q + off;
+}
+
+static void q_publish(size_t size)
+{
+    __atomic_store_n(&s_q_head, s_q_head + size, __ATOMIC_SEQ_CST);
+    if (__atomic_load_n(&s_q_consumer_waits, __ATOMIC_SEQ_CST)) {
+        pthread_mutex_lock(&s_q_lock);
+        pthread_cond_broadcast(&s_q_cv);
+        pthread_mutex_unlock(&s_q_lock);
+    }
+}
+
+/* The shadow blocks that changed since the last record: the executor's
+ * dirty blocks that really differ, kept until q_reg_emit. */
+static uint16_t s_q_pend[Q_REG_WORDS / 16];
+static uint32_t s_q_npend;
+
+static uint32_t q_reg_collect(void)
+{
+    uint8_t *dirty = nv2a_pb_reg_dirty();
+    uint32_t c;
+    if (!s_q_live_regs)
+        return 0;
+    for (c = 0; c < Q_REG_WORDS / 16; c++) {
+        if (!dirty[c])
+            continue;
+        dirty[c] = 0;
+        if (memcmp(s_q_live_regs + c * 16, s_q_regs + c * 16, 64) != 0) {
+            uint32_t k;
+            for (k = 0; k < s_q_npend && s_q_pend[k] != c; k++) { }
+            if (k == s_q_npend)
+                s_q_pend[s_q_npend++] = (uint16_t)c;
+        }
+    }
+    return s_q_npend;
+}
+
+static uint32_t q_reg_emit(QRegChunk *out)
+{
+    uint32_t k, n = s_q_npend;
+    for (k = 0; k < n; k++) {
+        uint32_t c = s_q_pend[k];
+        out[k].idx = c;
+        memcpy(out[k].w, s_q_live_regs + c * 16, 64);
+        memcpy(s_q_regs + c * 16, s_q_live_regs + c * 16, 64);
+    }
+    s_q_npend = 0;
+    return n;
+}
+
+static uint32_t q_rows_diff(const uint32_t (*live)[4], uint32_t (*sent)[4], uint32_t rows,
+                            QRow *out)
+{
+    uint32_t r, n = 0;
+    for (r = 0; r < rows; r++) {
+        uint64_t a0, a1, b0, b1;
+        memcpy(&a0, live[r], 8); memcpy(&a1, &live[r][2], 8);
+        memcpy(&b0, sent[r], 8); memcpy(&b1, &sent[r][2], 8);
+        if (a0 == b0 && a1 == b1)
+            continue;
+        out[n].idx = r;
+        memcpy(out[n].w, live[r], 16);
+        memcpy(sent[r], live[r], 16);
+        n++;
+    }
+    return n;
+}
+
+/* Header plus the shadow changes; returns the offset after them. */
+static size_t q_write_state(uint8_t *rec, uint32_t type, uint32_t nprog, uint32_t nconst,
+                            const Nv2aRawBatch *b)
+{
+    QHdr *h = (QHdr *)rec;
+    size_t at = sizeof(QHdr);
+    memset(h, 0, sizeof *h);
+    h->type = type;
+    h->nreg = q_reg_emit((QRegChunk *)(rec + at));
+    at += (size_t)h->nreg * sizeof(QRegChunk);
+    if (b && nprog) {
+        h->nprog = q_rows_diff(b->vp_program, s_q_prog, Q_PROG_ROWS, (QRow *)(rec + at));
+        at += (size_t)h->nprog * sizeof(QRow);
+    }
+    if (b && nconst) {
+        h->nconst = q_rows_diff((const uint32_t (*)[4])b->vp_consts,
+                                (uint32_t (*)[4])s_q_consts, Q_CONST_ROWS, (QRow *)(rec + at));
+        at += (size_t)h->nconst * sizeof(QRow);
+    }
+    return at;
+}
+
+static void q_worker_once(void)
+{
+#ifdef NFSU2_OPENXR
+    static int done;
+    if (!done) {
+        done = 1;
+        pthread_setname_np(pthread_self(), "NV2A executor");
+        quest_xr_render_worker_thread();
+    }
+#endif
+}
+
+static void q_draw(const Nv2aRawBatch *b)
+{
+    VRun run[NV2A_RAW_ATTRS];
+    int of_run[NV2A_RAW_ATTRS];
+    uint32_t nrun = 0, i, a, nreg, nprog = 0, nconst = 0;
+    uint16_t conv = b->attr_present & (uint16_t)~b->attr_direct;
+    size_t tail, room, size, at, runs_at[NV2A_RAW_ATTRS], attrs_at = 0, idx_at, src_at;
+    Nv2aRawBatch *qb;
+    const uint8_t **src;
+    uint8_t *rec;
+
+    q_worker_once();
+    if (b->vertex_count)
+        nrun = vertex_runs(b, b->attr_direct, run, of_run);
+    s_q_live_regs = b->regs;
+    nreg = q_reg_collect();
+    /* Program and constant rows are diffed while the record is written, so
+     * room is reserved for all of them and only what was used published. */
+    if (b->vp_program && b->vp_prog_gen != s_q_prog_gen && b->vp_slots <= Q_PROG_ROWS)
+        nprog = Q_PROG_ROWS;
+    if (b->vp_consts && b->vp_const_gen != s_q_const_gen && b->vp_const_count <= Q_CONST_ROWS)
+        nconst = Q_CONST_ROWS;
+    tail = Q_ALIGN(sizeof(Nv2aRawBatch)) + Q_ALIGN(sizeof(const uint8_t *) * NV2A_RAW_ATTRS);
+    for (i = 0; i < nrun; i++)
+        tail += Q_ALIGN((size_t)(run[i].hi - run[i].lo));
+    if (conv && b->attrs)
+        tail += Q_ALIGN((size_t)b->vertex_count * NV2A_RAW_ATTRS * 16);
+    if (b->indices)
+        tail += Q_ALIGN((size_t)b->index_count * 4);
+    room = sizeof(QHdr) + (size_t)nreg * sizeof(QRegChunk)
+         + (size_t)(nprog + nconst) * sizeof(QRow) + tail;
+    if (room > Q_BYTES / 4) {
+        if ((s_q_dropped++ & 1023) == 0)
+            LOGE("queued draw of %zu bytes dropped (%llu so far)\n",
+                 room, (unsigned long long)s_q_dropped);
+        return;
+    }
+
+    rec = q_reserve(room);
+    at = q_write_state(rec, Q_DRAW, nprog, nconst, b);
+    s_q_prog_gen = b->vp_prog_gen;
+    s_q_const_gen = b->vp_const_gen;
+    qb = (Nv2aRawBatch *)(rec + at);
+    *qb = *b;
+    at += Q_ALIGN(sizeof(Nv2aRawBatch));
+    src_at = at;
+    src = (const uint8_t **)(rec + src_at);
+    at += Q_ALIGN(sizeof(const uint8_t *) * NV2A_RAW_ATTRS);
+    /* Pointers become offsets into the record; the recording thread fixes
+     * them. Absent ones stay NULL. */
+    for (i = 0; i < nrun; i++) {
+        runs_at[i] = at;
+        memcpy(rec + at, run[i].lo, (size_t)(run[i].hi - run[i].lo));
+        at += Q_ALIGN((size_t)(run[i].hi - run[i].lo));
+    }
+    for (a = 0; a < NV2A_RAW_ATTRS; a++) {
+        int direct = nrun && (b->attr_direct & (1u << a));
+        src[a] = direct ? b->direct[a].ptr : NULL;
+        qb->direct[a].ptr = direct ? (const uint8_t *)(uintptr_t)
+            (runs_at[of_run[a]] + (size_t)(b->direct[a].ptr - run[of_run[a]].lo)) : NULL;
+    }
+    if (conv && b->attrs) {
+        attrs_at = at;
+        memcpy(rec + at, b->attrs, (size_t)b->vertex_count * NV2A_RAW_ATTRS * 16);
+        at += Q_ALIGN((size_t)b->vertex_count * NV2A_RAW_ATTRS * 16);
+    }
+    qb->attrs = (const float *)(uintptr_t)attrs_at;
+    idx_at = at;
+    if (b->indices) {
+        memcpy(rec + at, b->indices, (size_t)b->index_count * 4);
+        at += Q_ALIGN((size_t)b->index_count * 4);
+    }
+    qb->indices = b->indices ? (const uint32_t *)(uintptr_t)idx_at : NULL;
+    size = at;
+    ((QHdr *)rec)->size = (uint32_t)size;
+    q_publish(size);
+}
+
+static void q_clear(const Nv2aSurface *sf, const Nv2aRenderState *rs,
+                    uint32_t flags, uint32_t argb, uint32_t zs)
+{
+    uint32_t nreg;
+    size_t size;
+    uint8_t *rec;
+    QClear *c;
+
+    q_worker_once();
+    nreg = q_reg_collect();
+    size = sizeof(QHdr) + (size_t)nreg * sizeof(QRegChunk) + Q_ALIGN(sizeof(QClear));
+    rec = q_reserve(size);
+    c = (QClear *)(rec + q_write_state(rec, Q_CLEAR, 0, 0, NULL));
+    c->s = *sf;
+    c->has_rs = rs != NULL;
+    if (rs)
+        c->rs = *rs;
+    c->flags = flags;
+    c->argb = argb;
+    c->zs = zs;
+    ((QHdr *)rec)->size = (uint32_t)size;
+    q_publish(size);
+}
+
+static void q_flip(void)
+{
+    uint32_t nreg;
+    size_t size;
+    uint8_t *rec;
+
+    q_worker_once();
+    if (__atomic_load_n(&s_q_flips, __ATOMIC_ACQUIRE) >= s_q_flip_limit) {
+        uint64_t t0 = hz_now();
+        pthread_mutex_lock(&s_q_lock);
+        __atomic_store_n(&s_q_producer_waits, Q_WAIT_FLIP, __ATOMIC_SEQ_CST);
+        while (__atomic_load_n(&s_q_flips, __ATOMIC_ACQUIRE) >= s_q_flip_limit)
+            q_timed_wait();
+        __atomic_store_n(&s_q_producer_waits, 0, __ATOMIC_SEQ_CST);
+        pthread_mutex_unlock(&s_q_lock);
+        __atomic_add_fetch(&s_q_exec_wait_ns, hz_now() - t0, __ATOMIC_RELAXED);
+    }
+    nreg = q_reg_collect();
+    size = sizeof(QHdr) + (size_t)nreg * sizeof(QRegChunk);
+    rec = q_reserve(size);
+    q_write_state(rec, Q_FLIP, 0, 0, NULL);
+    ((QHdr *)rec)->size = (uint32_t)size;
+    __atomic_add_fetch(&s_q_flips, 1, __ATOMIC_ACQ_REL);
+    q_publish(size);
+}
+
+static void *q_vk_thread(void *arg)
+{
+    uint32_t flips = 0;
+    (void)arg;
+    pthread_setname_np(pthread_self(), "NV2A record");
+    for (;;) {
+        size_t avail = __atomic_load_n(&s_q_head, __ATOMIC_SEQ_CST) - s_q_tail;
+        uint8_t *rec;
+        const QHdr *h;
+        size_t at;
+        uint32_t i;
+
+        if (!avail) {
+            uint64_t t0 = hz_now();
+            pthread_mutex_lock(&s_q_lock);
+            __atomic_store_n(&s_q_consumer_waits, 1, __ATOMIC_SEQ_CST);
+            while (__atomic_load_n(&s_q_head, __ATOMIC_SEQ_CST) == s_q_tail)
+                q_timed_wait();
+            __atomic_store_n(&s_q_consumer_waits, 0, __ATOMIC_SEQ_CST);
+            pthread_mutex_unlock(&s_q_lock);
+            __atomic_add_fetch(&s_q_idle_ns, hz_now() - t0, __ATOMIC_RELAXED);
+            continue;
+        }
+        rec = s_q + s_q_tail % Q_BYTES;
+        h = (const QHdr *)rec;
+        if (h->type != Q_WRAP) {
+            at = sizeof(QHdr);
+            for (i = 0; i < h->nreg; i++, at += sizeof(QRegChunk)) {
+                const QRegChunk *c = (const QRegChunk *)(rec + at);
+                memcpy(g_q_regs + c->idx * 16, c->w, 64);
+                s_q_dirty[c->idx] = 1;
+            }
+            for (i = 0; i < h->nprog; i++, at += sizeof(QRow)) {
+                const QRow *r = (const QRow *)(rec + at);
+                memcpy(g_q_prog[r->idx], r->w, 16);
+            }
+            for (i = 0; i < h->nconst; i++, at += sizeof(QRow)) {
+                const QRow *r = (const QRow *)(rec + at);
+                memcpy(g_q_consts[r->idx], r->w, 16);
+            }
+            s_regs = g_q_regs;                  /* what clears/presents read */
+            if (h->type == Q_DRAW) {
+                Nv2aRawBatch bb = *(const Nv2aRawBatch *)(rec + at);
+                uint32_t a;
+                bb.regs = g_q_regs;
+                bb.vp_program = (const uint32_t (*)[4])g_q_prog;
+                bb.vp_consts = (const float (*)[4])g_q_consts;
+                for (a = 0; a < NV2A_RAW_ATTRS; a++)
+                    if (bb.direct[a].ptr)
+                        bb.direct[a].ptr = rec + (uintptr_t)bb.direct[a].ptr;
+                bb.attrs = bb.attrs ? (const float *)(rec + (uintptr_t)bb.attrs) : NULL;
+                bb.indices = bb.indices ? (const uint32_t *)(rec + (uintptr_t)bb.indices) : NULL;
+                s_q_src = (const uint8_t *const *)(rec + at + Q_ALIGN(sizeof(Nv2aRawBatch)));
+                vk_draw_raw(&bb);
+                s_q_src = NULL;
+            } else if (h->type == Q_CLEAR) {
+                const QClear *c = (const QClear *)(rec + at);
+                vk_clear(&c->s, c->has_rs ? &c->rs : NULL, c->flags, c->argb, c->zs);
+            } else if (h->type == Q_FLIP) {
+                vk_flip();
+                __atomic_sub_fetch(&s_q_flips, 1, __ATOMIC_ACQ_REL);
+                if (++flips >= 600) {
+                    LOGE("XR render thread: recording idle %.2f ms/frame, executor waited %.2f ms/frame, "
+                         "queue peak %.1f MB, %llu draws dropped\n",
+                         __atomic_exchange_n(&s_q_idle_ns, 0, __ATOMIC_RELAXED) / 1e6 / flips,
+                         __atomic_exchange_n(&s_q_exec_wait_ns, 0, __ATOMIC_RELAXED) / 1e6 / flips,
+                         s_q_peak / 1048576.0, (unsigned long long)s_q_dropped);
+                    s_q_peak = 0;
+                    flips = 0;
+                }
+            }
+        }
+        {
+            uint32_t type = h->type;
+            int waits;
+            __atomic_store_n(&s_q_tail, s_q_tail + h->size, __ATOMIC_SEQ_CST);
+            waits = __atomic_load_n(&s_q_producer_waits, __ATOMIC_SEQ_CST);
+            if (waits == Q_WAIT_ROOM || (waits == Q_WAIT_FLIP && type == Q_FLIP)) {
+                pthread_mutex_lock(&s_q_lock);
+                pthread_cond_broadcast(&s_q_cv);
+                pthread_mutex_unlock(&s_q_lock);
+            }
+        }
+    }
+    return NULL;
+}
+
+/* Share of the last `secs` the recording thread sat idle and the executor
+ * was held back by the queue; -1 when the thread is off. */
+void nv2a_gl_queue_stats(double secs, int *gl_idle_pct, int *exec_wait_pct)
+{
+    if (!s_q_on) {
+        if (gl_idle_pct) *gl_idle_pct = -1;
+        if (exec_wait_pct) *exec_wait_pct = -1;
+        return;
+    }
+    (void)secs;
+    /* The XR log line reports these per frame; nothing else reads them. */
+    if (gl_idle_pct) *gl_idle_pct = -1;
+    if (exec_wait_pct) *exec_wait_pct = -1;
+}
+
+static int q_start(void)
+{
+    pthread_t t;
+    pthread_attr_t at;
+    const char *e = getenv("RECOMP_VK_THREAD_FLIPS");
+    if (e && atoi(e) >= 1 && atoi(e) <= 3)
+        s_q_flip_limit = atoi(e);
+    s_q = (uint8_t *)malloc(Q_BYTES + 256);
+    if (!s_q)
+        return 0;
+    pthread_attr_init(&at);
+    pthread_attr_setstacksize(&at, 4u << 20);
+    if (pthread_create(&t, &at, q_vk_thread, NULL) != 0) {
+        free(s_q);
+        s_q = NULL;
+        return 0;
+    }
+    pthread_detach(t);
+    return 1;
+}
+
+static const Nv2aBackend s_backend_q = {
+    q_clear,
+    vk_draw,
+    q_flip,
+    q_draw,
+    NV2A_BACKEND_RAW_DIRECT,
+};
+
 void nv2a_vk_install(void)
 {
+    const char *e = getenv("RECOMP_VK_THREAD");
+    s_q_on = e && *e == '1';
+    if (s_q_on && !q_start())
+        s_q_on = 0;
+    if (s_q_on) {
+        nv2a_backend_register(&s_backend_q);
+        fprintf(stderr, "[BOOT] NV2A Vulkan renderer registered, recording on a thread of its own "
+                "(%d frame%s ahead)\n", s_q_flip_limit, s_q_flip_limit > 1 ? "s" : "");
+        return;
+    }
     nv2a_backend_register(&s_backend);
     fprintf(stderr, "[BOOT] NV2A Vulkan renderer registered\n");
 }

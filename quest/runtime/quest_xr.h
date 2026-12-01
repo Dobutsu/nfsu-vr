@@ -6,6 +6,7 @@
 int quest_xr_initialize(void);
 int quest_xr_enabled(void);
 void quest_xr_game_thread(void);
+void quest_xr_render_worker_thread(void);
 VkResult quest_xr_vk_instance(const VkInstanceCreateInfo *, VkInstance *);
 VkPhysicalDevice quest_xr_vk_physical(VkInstance);
 VkResult quest_xr_vk_device(VkPhysicalDevice, const VkDeviceCreateInfo *, VkDevice *);

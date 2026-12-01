@@ -710,6 +710,18 @@ void quest_xr_game_thread(void) {
     game_tid=(uint32_t)gettid();
 #endif
 }
+/* With the recording thread on (RECOMP_VK_THREAD), the thread that starts the
+ * session records Vulkan (renderer main) and the pushbuffer executor that
+ * feeds it calls this: it becomes a renderer worker for the runtime's thread
+ * placement. Before the session exists the id is kept for quest_xr_start. */
+static uint32_t render_worker_tid;
+void quest_xr_render_worker_thread(void) {
+#ifdef __ANDROID__
+    __atomic_store_n(&render_worker_tid,(uint32_t)gettid(),__ATOMIC_RELEASE);
+    if(set_thread && session!=XR_NULL_HANDLE)
+        XR_OK(set_thread(session,XR_ANDROID_THREAD_TYPE_RENDERER_WORKER_KHR,render_worker_tid));
+#endif
+}
 VkResult quest_xr_vk_instance(const VkInstanceCreateInfo *ci, VkInstance *vk)
 {
     XrVulkanInstanceCreateInfoKHR info = {XR_TYPE_VULKAN_INSTANCE_CREATE_INFO_KHR};
@@ -816,6 +828,8 @@ int quest_xr_start(VkInstance vk, VkPhysicalDevice pd, VkDevice dev, uint32_t fa
     if(set_thread) {
         if(game_tid) XR_OK(set_thread(session,XR_ANDROID_THREAD_TYPE_APPLICATION_MAIN_KHR,game_tid));
         XR_OK(set_thread(session,XR_ANDROID_THREAD_TYPE_RENDERER_MAIN_KHR,(uint32_t)gettid()));
+        uint32_t worker=__atomic_load_n(&render_worker_tid,__ATOMIC_ACQUIRE);
+        if(worker) XR_OK(set_thread(session,XR_ANDROID_THREAD_TYPE_RENDERER_WORKER_KHR,worker));
     }
 #endif
     XrSessionActionSetsAttachInfo attach = {XR_TYPE_SESSION_ACTION_SETS_ATTACH_INFO};

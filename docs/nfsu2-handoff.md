@@ -145,6 +145,17 @@ cd ~/orca/projects/"NFSU VR" && git fetch -q origin && git show <commit> -- xbox
 - Запись Vulkan -1 мс, GPU без изменений. Нужно, только если в NFSU2 тоже есть текстуры, которые меняются каждый
   кадр (в логе `uploads/frame`, в профиле `kgsl_sharedmem_alloc` под `vkCmdCopyBufferToImage`).
 
+### 11. Поток записи Vulkan отдельно от разбора pushbuffer (`RECOMP_VK_THREAD=1`)
+
+- Коммит после `92b8c33` в Dobutsu/nfsu-vr (`Quest: record Vulkan on a thread of its own`). Код в конце
+  `nv2a_vk_vr.c`: `q_draw`, `q_clear`, `q_flip`, `q_vk_thread`, `s_backend_q`; правки `vertex_identity`,
+  `reg_dirty`, `xr_copy_draw`; `quest_xr_render_worker_thread` в `quest_xr.c`.
+- Образец: `RECOMP_GL_THREAD` в `nv2a_gl.c` (в NFSU2 тоже есть) и Switch cherepavel/nfsu1-android 99ead072.
+- Ловушки: инстансинг сравнивает указатели вершин, а в записи очереди они свои, поэтому исходные указатели
+  хранятся в записи; будить исполнителя только по флипу (иначе ~1500 futex за кадр); исполнитель не больше
+  одного кадра впереди.
+- Старт в одной сцене: 62.5-70.5 -> 71.9-72.0 FPS, запись Vulkan не дорожает. Сцены с газом сравнивать нельзя.
+
 ### Прочее
 
 - 00c1746: запасной путь VkRenderPass для Quest 2 (Vulkan 1.1 без dynamic rendering). На Quest 2 не запускался.
@@ -180,9 +191,6 @@ cd ~/orca/projects/"NFSU VR" && git fetch -q origin && git show <commit> -- xbox
 
 ## Что дальше (в NFSU1 ещё не сделано)
 
-- Поток рендера: разнести разбор pushbuffer и запись Vulkan по двум потокам (образец: threaded renderer в
-  [cherepavel/nfsu1-android 99ead072](https://github.com/cherepavel/nfsu1-android/commit/99ead072ecf9f18f93835191a1c0667ab1552b93)).
-  В живой гонке NFSU1 упирается в него. Следующая работа в NFSU1, результат передадим так же.
 - Поток игры: `tlsdesc_resolver_dynamic` 11.6 % (динамический TLS из .so).
 - MSAA 4x в проходе мира с resolve на store, после того как проходы перестали рваться.
 - Серии кадров в половину частоты (xrBeginFrame ждёт 20-40 мс) в тяжёлых местах, несколько раз за гонку.
