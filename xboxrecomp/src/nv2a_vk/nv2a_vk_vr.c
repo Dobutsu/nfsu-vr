@@ -918,6 +918,17 @@ static void set_surface_scissor(const uint32_t *r, const VkSurf *s)
 }
 
 static void cube_prepare(const VkSurf *next);
+/* A full clear of a target is held until the next pass on that target
+ * begins and becomes its load op: the eye target is cleared at the start of
+ * the frame, then blur and reflection passes run, and the world pass had to
+ * load colour and depth of both eyes back from memory. Any other use of the
+ * surface or its depth first records the clear as its own pass, as before.
+ * NFSU2_VR_DEFER_CLEAR=0 turns it off. */
+#define PC_MAX 4
+typedef struct { VkSurf *surf; VkDepthBuf *depth; VkClearAttachment ca[2]; uint32_t n; } PendingClear;
+static PendingClear s_pc[PC_MAX];
+static uint32_t s_pc_count, s_pc_deferred, s_pc_flushed;
+static void clear_pending_flush_at(uint32_t i);
 static void begin_rendering_clear(VkSurf *s, VkDepthBuf *d,
                                   const VkClearAttachment *clear, uint32_t nclear)
 {
@@ -926,7 +937,19 @@ static void begin_rendering_clear(VkSurf *s, VkDepthBuf *d,
     VkRenderingAttachmentInfo sa;
     VkRenderingInfo ri = { VK_STRUCTURE_TYPE_RENDERING_INFO };
 
-    if (s_in_render && s_rt == s && s_rt_depth == d)
+    VkClearAttachment folded[2];
+    for (uint32_t i = 0; i < s_pc_count; ) {
+        PendingClear *pc = &s_pc[i];
+        if (pc->surf == s && pc->depth == d && !nclear) {
+            memcpy(folded, pc->ca, sizeof folded);   /* folded into this pass */
+            clear = folded; nclear = pc->n;
+            s_pc[i] = s_pc[--s_pc_count];
+        } else if (pc->surf == s || (d && pc->depth == d)) {
+            clear_pending_flush_at(i);              /* removes entry i */
+        } else
+            ++i;
+    }
+    if (s_in_render && s_rt == s && s_rt_depth == d && !nclear)
         return;
     end_rendering();
     cube_prepare(s);
@@ -1021,6 +1044,35 @@ static void begin_rendering_clear(VkSurf *s, VkDepthBuf *d,
 static void begin_rendering(VkSurf *s, VkDepthBuf *d)
 {
     begin_rendering_clear(s,d,NULL,0);
+}
+
+static void clear_pending_flush_at(uint32_t i)
+{
+    PendingClear pc = s_pc[i];
+    s_pc[i] = s_pc[--s_pc_count];
+    ++s_pc_flushed;
+    begin_rendering_clear(pc.surf, pc.depth, pc.ca, pc.n);
+}
+
+static void clear_pending_flush_all(void)
+{
+    if (!s_pc_count) return;
+    while (s_pc_count) clear_pending_flush_at(s_pc_count - 1);
+    end_rendering();
+    barrier_all();
+}
+
+/* Before the surface is read, copied or presented: record its clear, close
+ * that pass and make it visible. */
+static void clear_pending_use(const VkSurf *s)
+{
+    for (uint32_t i = 0; s && i < s_pc_count; ++i)
+        if (s_pc[i].surf == s) {
+            clear_pending_flush_at(i);
+            end_rendering();
+            barrier_all();
+            return;
+        }
 }
 
 /* An image in GENERAL layout, from UNDEFINED; recorded outside rendering. */
@@ -1358,6 +1410,8 @@ static VkSurf *surf_get(uint32_t va, uint32_t w, uint32_t h, uint32_t aa_sx, uin
     pcvr_surface_lookup_reset(&s_surface_lookup_cache);
 #endif
     if (s->image) {
+        for (uint32_t i = 0; i < s_pc_count; ++i)
+            if (s_pc[i].surf == s) { s_pc[i] = s_pc[--s_pc_count]; break; }
         if (s_rt == s) end_rendering(), s_rt = NULL;
         if (s_last == s) s_last = NULL;
 #ifdef NFSU2_OPENXR
@@ -1449,6 +1503,7 @@ static VkSurf *surf_get(uint32_t va, uint32_t w, uint32_t h, uint32_t aa_sx, uin
  * Read a snapshot from before the draw, including for overlapping filtered UVs. */
 static VkImageView surface_snapshot(VkSurf *s)
 {
+    clear_pending_use(s);
     static VkImage image;
     static VkImageView view;
     static VkDeviceMemory memory;
@@ -1483,6 +1538,7 @@ static VkImageView surface_snapshot(VkSurf *s)
  * All image handles retain their lifetimes and the existing global barriers. */
 static VkImageView surface_feedback_swap(VkSurf *s)
 {
+    clear_pending_use(s);
     VkSurf *spare=&s_feedback_spare;
     end_rendering();
     if(!spare->image || spare->pw!=s->pw || spare->ph!=s->ph || spare->layers!=s->layers) {
@@ -1532,6 +1588,8 @@ static VkDepthBuf *depth_get(uint32_t va, uint32_t pw, uint32_t ph, int eye, uin
     }
     d = victim;
     if (d->image) {
+        for (uint32_t i = 0; i < s_pc_count; )
+            if (s_pc[i].depth == d) { clear_pending_flush_at(i); end_rendering(); } else ++i;
         if (s_rt_depth == d) end_rendering(), s_rt = NULL, s_rt_depth = NULL;
 #ifdef NFSU2_OPENXR
         if(d->sample_depth)garbage_add(VK_NULL_HANDLE,d->sample_depth,VK_NULL_HANDLE);
@@ -2312,6 +2370,7 @@ static int s_cube_early = -1;
 static void cube_blit(VkCube *c, uint32_t f, VkSurf *sf)
 {
     VkImageBlit bl;
+    clear_pending_use(sf);
     memset(&bl, 0, sizeof bl);
     bl.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     bl.srcSubresource.layerCount = 1;
@@ -2542,6 +2601,7 @@ static void bind_stage(const uint32_t *regs, int i, float scale[2], VkDescriptor
             }
         }
     } else if (rt) {
+        clear_pending_use(rt);
         out->imageView = rt->view;
         *sampled = rt;
         rt_scale(w, h, rt->w, rt->h, rt->aa_sx, rt->aa_sy, scale);
@@ -6111,6 +6171,7 @@ static void vk_draw_raw_eye(const Nv2aRawBatch *b)
  * mismatch or readback failure; never enter a timed comparison with a failure. */
 static void xr_feedback_verify(const Nv2aRawBatch *b, VkSurf *s)
 {
+    clear_pending_use(s);
     static int option=-1;
     if(option<0) { const char *e=getenv("NFSU2_VR_FEEDBACK_VERIFY"); option=e && *e=='1'; }
     if(!option || s_feedback_check_active || s_feedback_verified>=8) return;
@@ -6385,7 +6446,43 @@ static void vk_clear_eye(const Nv2aSurface *sf, const Nv2aRenderState *rs,
        rect.rect.offset.x==0 && rect.rect.offset.y==0 &&
        rect.rect.extent.width==s->pw && rect.rect.extent.height==s->ph &&
        (!d || (d->pw==s->pw && d->ph==s->ph))) {
-        begin_rendering_clear(s,d,ca,nca);
+        static int defer=-1;
+        if(defer<0) {
+            const char *e=getenv("NFSU2_VR_DEFER_CLEAR");
+            defer=!(e && *e=='0');
+            LOGE("deferred target clears %s\n",defer?"on":"off");
+        }
+        PendingClear *pc=NULL;
+        /* Another pending clear on this colour with other depth, or on this
+         * depth with other colour, goes first. */
+        for(uint32_t i=0;i<s_pc_count;) {
+            if(s_pc[i].surf==s && s_pc[i].depth==d) { pc=&s_pc[i]; ++i; }
+            else if(s_pc[i].surf==s || (d && s_pc[i].depth==d)) { clear_pending_flush_at(i); pc=NULL; i=0; }
+            else ++i;
+        }
+        for(uint32_t i=0;i<s_pc_count && !pc;++i) if(s_pc[i].surf==s && s_pc[i].depth==d) pc=&s_pc[i];
+        if(defer && nca<=2) {
+            if(pc) {
+                /* Cleared again before use: the newer value of each aspect wins. */
+                for(uint32_t i=0;i<nca && pc;++i) {
+                    uint32_t k;
+                    for(k=0;k<pc->n;++k) if(pc->ca[k].aspectMask==ca[i].aspectMask) break;
+                    if(k==pc->n) {
+                        if(pc->n==2) { clear_pending_flush_at((uint32_t)(pc-s_pc)); pc=NULL; break; }
+                        ++pc->n;
+                    }
+                    pc->ca[k]=ca[i];
+                }
+            }
+            if(!pc) {
+                if(s_pc_count==PC_MAX) clear_pending_flush_at(0);
+                pc=&s_pc[s_pc_count++];
+                pc->surf=s; pc->depth=d; pc->n=nca;
+                memcpy(pc->ca,ca,nca*sizeof ca[0]);
+            }
+            ++s_pc_deferred;
+        } else
+            begin_rendering_clear(s,d,ca,nca);
         ++s_xr_load_clears;
     } else
 #endif
@@ -6442,6 +6539,7 @@ static void dump_surface(VkSurf *s, const char *path)
 
 static void dump_surface_layer(VkSurf *s, const char *path, uint32_t layer)
 {
+    clear_pending_use(s);
     VkBufferCreateInfo bci = { VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
     VkBuffer buf;
     VkDeviceMemory mem;
@@ -6478,6 +6576,7 @@ static void dump_surface_layer(VkSurf *s, const char *path, uint32_t layer)
 
 static void vk_flip(void)
 {
+    clear_pending_flush_all();
     static int dump_every = -1;
     static char dump_prefix[256];
 #ifdef NFSU2_OPENXR
@@ -6805,6 +6904,9 @@ static void vk_flip(void)
             LOGE("XR pass resumes/frame: %.1f (texture copies inside a pass %.1f, new images inside a pass %.1f); texture uploads/frame %.1f, streamed %.1f\n",
                  s_xr_resumes/120.0,s_xr_upload_breaks/120.0,s_xr_image_breaks/120.0,s_xr_uploads/120.0,s_xr_streamed/120.0);
             s_xr_resumes=s_xr_upload_breaks=s_xr_image_breaks=s_xr_uploads=s_xr_streamed=0;
+            LOGE("XR deferred clears/frame: %.1f, recorded as their own pass %.1f\n",
+                 s_pc_deferred/120.0, s_pc_flushed/120.0);
+            s_pc_deferred=s_pc_flushed=0;
             {
                 Dl_info di;
                 for (int k = 0; k < 8 && s_resume_callers[k]; k++) {
