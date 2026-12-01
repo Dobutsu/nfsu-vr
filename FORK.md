@@ -19,7 +19,8 @@
 | Интеграция `lg4ff-hid` на стороне игры | ветка `usb-racing-wheel`, PR [DR-89/nfsu-vr#2](https://github.com/DR-89/nfsu-vr/pull/2) | собирается, юнит-тест проходит, на шлеме не запускалась |
 | Официальные APK (0.3.0, 0.6.0) и `game-manifest.json` | `build/release/` (не в git) | |
 | Релиз с рулём `v0.6.0-wheel.1` (pre-release, 2026-11-29) | [Dobutsu/nfsu-vr releases](https://github.com/Dobutsu/nfsu-vr/releases/tag/v0.6.0-wheel.1), тег на `49d3664`, APK = установленный на шлеме 24.11 (`build/wheel/NFSU-VR-wheel-2026-11-24-installed.apk`, sha256 `782e17f4…`) | опубликован, пост в Telegram - черновик в Избранном |
-| Релиз `v0.6.0-wheel.2` (latest, 2026-11-30): `wheel.1` + импортёр HDD-копий | [releases](https://github.com/Dobutsu/nfsu-vr/releases/tag/v0.6.0-wheel.2), APK sha256 `f28c7dcb…`, отличается от `wheel.1` только `classes4.dex` | на шлеме проверено (см. «Импорт HDD-копий») |
+| Релиз `v0.6.0-wheel.2` (2026-11-30): `wheel.1` + импортёр HDD-копий | [releases](https://github.com/Dobutsu/nfsu-vr/releases/tag/v0.6.0-wheel.2), APK sha256 `f28c7dcb…`, отличается от `wheel.1` только `classes4.dex` | на шлеме проверено (см. «Импорт HDD-копий») |
+| Релиз `v0.6.0-wheel.3` (latest, 2026-12-01): сборка из исходников + вся работа по производительности | [releases](https://github.com/Dobutsu/nfsu-vr/releases/tag/v0.6.0-wheel.3), versionCode 8, нативный код байт в байт `build/perf-builds/defer-clear.apk` (две живые гонки с G923) | опубликован |
 
 Проверено в игре через сборку `tools/nfsu-wheel`: руль с компенсацией 24 % deadzone, ограничение поворота по
 настройке игры (900°), педали, лепестки, кнопки, Options/Share, камера на R3, вибрация игры трясёт руль (rumble -> constant force), автоцентровка.
@@ -89,7 +90,7 @@ Android дважды спрашивает разрешение на USB.
 Разбор GPU и CPU 2026-11-29 и план до 60/72 FPS: [docs/quest-performance.md](docs/quest-performance.md).
 2026-11-30: вывод кадра в OpenXR одним треугольником и мипы текстур, кокпит ~44 FPS, погоня ~53 (было 40 и 43.5),
 вдали заметно чище. Потом отражения и зеркало реже, загрузки текстур до кадра и инстансинг вместе с multiview:
-на старте кокпит ~70 FPS, погоня ~71, GPU 12.7-13.5 мс; цель 72 FPS. На шлеме стоит `build/perf-builds/defer-clear.apk` (наш нативный код + SDL с рулём).
+на старте кокпит ~70 FPS, погоня ~71, GPU 12.7-13.5 мс; цель 72 FPS. На шлеме стоит `build/perf-builds/defer-clear.apk` (наш нативный код + SDL с рулём), он же релиз `v0.6.0-wheel.3`.
 Коротко: GPU ~24 мс и поток рендера ~26 мс на кадр, из них копирование кадра в OpenXR стоит ~8 мс CPU и ~4 мс GPU.
 
 ## Открытые вопросы
