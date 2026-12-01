@@ -33,6 +33,7 @@
  *   RECOMP_VK_VALIDATION=1           (Linux) enable the Khronos validation layer
  *   RECOMP_VK_HEADLESS=1             (Linux) no window, no present
  */
+#include <dlfcn.h>
 #include "nv2a_vk.h"
 #include "../nv2a_gl/gl_psh.h"
 #include "../nv2a_gl/gl_vsh.h"
@@ -855,9 +856,19 @@ static void barrier_all(void)
 static VkSurf *s_last_rt;
 static VkDepthBuf *s_last_depth;
 static uint32_t s_xr_resumes, s_xr_upload_breaks, s_xr_image_breaks, s_xr_uploads;
+#ifdef NFSU2_OPENXR
+/* Who ended a pass that the next pass resumes (statistics, offsets into
+ * the .so for addr2line). */
+static void *s_end_caller, *s_resume_callers[8];
+static uint32_t s_resume_counts[8];
+__attribute__((noinline))
+#endif
 static void end_rendering(void)
 {
     if (s_in_render) {
+#ifdef NFSU2_OPENXR
+        s_end_caller = __builtin_return_address(0);
+#endif
         s_last_rt = s_rt; s_last_depth = s_rt_depth;
         pass_end(s_cb);
 #ifdef NFSU2_OPENXR
@@ -906,6 +917,7 @@ static void set_surface_scissor(const uint32_t *r, const VkSurf *s)
     }
 }
 
+static void cube_prepare(const VkSurf *next);
 static void begin_rendering_clear(VkSurf *s, VkDepthBuf *d,
                                   const VkClearAttachment *clear, uint32_t nclear)
 {
@@ -917,8 +929,17 @@ static void begin_rendering_clear(VkSurf *s, VkDepthBuf *d,
     if (s_in_render && s_rt == s && s_rt_depth == d)
         return;
     end_rendering();
+    cube_prepare(s);
     /* The same target again: the previous pass was cut short (statistics). */
-    if (s == s_last_rt && d == s_last_depth) ++s_xr_resumes;
+    if (s == s_last_rt && d == s_last_depth) {
+        ++s_xr_resumes;
+#ifdef NFSU2_OPENXR
+        for (int k = 0; k < 8; k++)
+            if (s_resume_callers[k] == s_end_caller || !s_resume_callers[k]) {
+                s_resume_callers[k] = s_end_caller; ++s_resume_counts[k]; break;
+            }
+#endif
+    }
     s_last_rt = NULL; s_last_depth = NULL;
 #ifdef NFSU2_OPENXR
     VkRenderingFragmentShadingRateAttachmentInfoKHR rate =
@@ -2272,11 +2293,64 @@ typedef struct {
     uint32_t va, w, h, face, size;
     VkImage image; VkImageView view; VkDeviceMemory mem;
     VkSurf  *src[6];
-    uint32_t gen[6];
+    uint32_t gen[6], src_va[6];
     uint32_t used;
 } VkCube;
 #define VK_MAX_CUBE 4
 static VkCube s_cube[VK_MAX_CUBE];
+static int s_cube_early = -1;
+
+static void cube_blit(VkCube *c, uint32_t f, VkSurf *sf)
+{
+    VkImageBlit bl;
+    memset(&bl, 0, sizeof bl);
+    bl.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    bl.srcSubresource.layerCount = 1;
+    bl.srcOffsets[1].x = (int32_t)to_stored(c->w, sf->pw, sf->w);
+    bl.srcOffsets[1].y = (int32_t)to_stored(c->h, sf->ph, sf->h);
+    bl.srcOffsets[1].z = 1;
+    bl.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    bl.dstSubresource.baseArrayLayer = f;
+    bl.dstSubresource.layerCount = 1;
+    bl.dstOffsets[1].x = (int32_t)c->size;
+    bl.dstOffsets[1].y = (int32_t)c->size;
+    bl.dstOffsets[1].z = 1;
+    vkCmdBlitImage(s_cb, sf->image, VK_IMAGE_LAYOUT_GENERAL, c->image,
+                   VK_IMAGE_LAYOUT_GENERAL, 1, &bl, VK_FILTER_LINEAR);
+    c->src[f] = sf;
+    c->gen[f] = sf->gen;
+    c->src_va[f] = sf->va;
+}
+
+/* Between passes: refresh cubes whose faces were drawn since their last
+ * copy, before a pass that is not one of their faces begins. Otherwise the
+ * copy happens when the car's material is bound, which cuts the world pass
+ * in two (a second load and store of colour and depth for both eyes).
+ * NFSU2_VR_CUBE_EARLY=0 turns it off. */
+static void cube_prepare(const VkSurf *next)
+{
+    int i, copied = 0;
+    uint32_t f;
+    if (s_cube_early < 0) {
+        const char *e = getenv("NFSU2_VR_CUBE_EARLY");
+        s_cube_early = !(e && *e == '0');
+    }
+    if (!s_cube_early) return;
+    for (i = 0; i < VK_MAX_CUBE; i++)
+        for (f = 0; f < 6; f++)
+            if (s_cube[i].image && s_cube[i].src[f] == next) return;
+    for (i = 0; i < VK_MAX_CUBE; i++) {
+        VkCube *c = &s_cube[i];
+        if (!c->image || c->used + 2 < s_frame) continue;
+        for (f = 0; f < 6; f++) {
+            VkSurf *sf = c->src[f];
+            if (!sf || !sf->image || sf->va != c->src_va[f] || c->gen[f] == sf->gen) continue;
+            if (!copied) { barrier_all(); copied = 1; }
+            cube_blit(c, f, sf);
+        }
+    }
+    if (copied) barrier_all();
+}
 
 static VkImageView cube_from_surfaces(uint32_t va, uint32_t w, uint32_t h, uint32_t face,
                                       VkSurf *faces[6])
@@ -2315,7 +2389,6 @@ static VkImageView cube_from_surfaces(uint32_t va, uint32_t w, uint32_t h, uint3
     c->used = s_frame;
     for (f = 0; f < 6; f++) {
         VkSurf *sf = faces[f];
-        VkImageBlit bl;
         if (!sf || (c->src[f] == sf && c->gen[f] == sf->gen))
             continue;
         if (!copied) {
@@ -2323,22 +2396,7 @@ static VkImageView cube_from_surfaces(uint32_t va, uint32_t w, uint32_t h, uint3
             barrier_all();
             copied = 1;
         }
-        memset(&bl, 0, sizeof bl);
-        bl.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-        bl.srcSubresource.layerCount = 1;
-        bl.srcOffsets[1].x = (int32_t)to_stored(w, sf->pw, sf->w);
-        bl.srcOffsets[1].y = (int32_t)to_stored(h, sf->ph, sf->h);
-        bl.srcOffsets[1].z = 1;
-        bl.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-        bl.dstSubresource.baseArrayLayer = f;
-        bl.dstSubresource.layerCount = 1;
-        bl.dstOffsets[1].x = (int32_t)size;
-        bl.dstOffsets[1].y = (int32_t)size;
-        bl.dstOffsets[1].z = 1;
-        vkCmdBlitImage(s_cb, sf->image, VK_IMAGE_LAYOUT_GENERAL, c->image,
-                       VK_IMAGE_LAYOUT_GENERAL, 1, &bl, VK_FILTER_LINEAR);
-        c->src[f] = sf;
-        c->gen[f] = sf->gen;
+        cube_blit(c, f, sf);
     }
     if (copied)
         barrier_all();
@@ -6738,6 +6796,17 @@ static void vk_flip(void)
             LOGE("XR pass resumes/frame: %.1f (texture copies inside a pass %.1f, new images inside a pass %.1f); texture uploads/frame %.1f, streamed %.1f\n",
                  s_xr_resumes/120.0,s_xr_upload_breaks/120.0,s_xr_image_breaks/120.0,s_xr_uploads/120.0,s_xr_streamed/120.0);
             s_xr_resumes=s_xr_upload_breaks=s_xr_image_breaks=s_xr_uploads=s_xr_streamed=0;
+            {
+                Dl_info di;
+                for (int k = 0; k < 8 && s_resume_callers[k]; k++) {
+                    uintptr_t off = (uintptr_t)s_resume_callers[k];
+                    if (dladdr(s_resume_callers[k], &di) && di.dli_fbase) off -= (uintptr_t)di.dli_fbase;
+                    LOGE("XR pass resumed after end_rendering from .so+0x%lx: %u in 120 frames\n",
+                         (unsigned long)off, s_resume_counts[k]);
+                }
+                memset(s_resume_callers, 0, sizeof s_resume_callers);
+                memset(s_resume_counts, 0, sizeof s_resume_counts);
+            }
             if(s_mirror_stats[0])
                 LOGE("XR cockpit mirror: %u frames, %u without image, %u without camera\n",
                      s_mirror_stats[0],s_mirror_stats[1],s_mirror_stats[2]);
