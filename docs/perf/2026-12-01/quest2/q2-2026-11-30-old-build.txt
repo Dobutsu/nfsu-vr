@@ -1,0 +1,2064 @@
+[Quest] native arm64 game boot; build=Nov 30 2026 00:17:28; storage=/data/data/org.nfsu1.quest/files
+[VR settings] loaded: sensitivity=1.00 rotation=360 seat=0.00/0.00 resolution=0
+[XR] runtime: Oculus
+=== Need for Speed: Underground 1 (Xbox) - static recompilation ===
+XBE game/default.xbe: 2473984 bytes
+[BOOT] XAPI media: extracted host folder (in-memory header only)
+xbox_MemoryLayoutInit: mapped 65536 KB at 0x0x7116b01000 (offset +485711941632 from Xbox base)
+  XBE header: 2372 bytes at 0x7116b11000 (Xbox VA 0x00010000)
+  XBE sections: 10 (headers at file offset 0x00000370)
+  [ 0] .text        VA=0x00011000 vsize=1819996  raw=0x00001000 rsize=1819996 
+  [ 1] D3D          VA=0x001CD560 vsize=81032    raw=0x001BE000 rsize=66504    (BSS)
+  [ 2] XGRPH        VA=0x001E1200 vsize=5745     raw=0x001CF000 rsize=5744     (BSS)
+  [ 3] DSOUND       VA=0x001E2880 vsize=37436    raw=0x001D1000 rsize=36820    (BSS)
+  [ 4] XPP          VA=0x001EBAC0 vsize=32388    raw=0x001DA000 rsize=32388   
+  [ 5] .rdata       VA=0x001F3960 vsize=147424   raw=0x001E2000 rsize=147408   (BSS)
+  [ 6] .data        VA=0x00217940 vsize=821628   raw=0x00206000 rsize=299804   (BSS)
+  [ 7] DOLBY        VA=0x002E02C0 vsize=29056    raw=0x00250000 rsize=29036    (BSS)
+  [ 8] $$XTIMAGE    VA=0x002E7440 vsize=10240    raw=0x00258000 rsize=10240   
+  [ 9] .XTLID       VA=0x002E9C40 vsize=1216     raw=0x0025B000 rsize=1216    
+  Loaded 10/10 sections (2449156 bytes total)
+  Kernel thunks: 121 entries at Xbox VA 0x001F3960
+  Stack: 8192 KB at Xbox VA 0x00780000 (ESP = 0x00F7FFF0)
+  TLS: 148-byte block at 0x00770000, fs:[4] = 0x00770094 (index will be -37)
+  TIB: fake TIB at VA 0x4000, TLS at 0x00760000, RW data at 0x00700000
+  Contiguous window: 64 MB at Xbox VA 0x80000000
+  NV2A register aperture: 16 MB at Xbox VA 0xFD000000 (zeroed, no register semantics)
+  AC97: codec reported ready at 0xFEC00130 (plain memory; reset bits polled)
+  MCPX device aperture: 8 MB at Xbox VA 0xFE800000 (APU/AC97/USB/NIC, zeroed)
+  Flash ROM aperture: 1 MB at Xbox VA 0xFF000000 (zeroed, not a real BIOS image)
+  NV2A busy-bit ack: 6 register(s) acknowledged
+  Kernel: fake PE header at Xbox VA 0x80010000 (native 0x7196b11000)
+  Heap: 48 MB at Xbox VA 0x00F80000-0x04000000
+  RAM mirror: 28/28 views mapped (covers 1856 MB)
+  Extended VMA: reserved 191 MB at 0x718ab01000
+  Tiled aperture alias verified (tiled 0xF0000000 == contiguous 0x80000000)
+  Tiled aperture: 64 MB at Xbox VA 0xF0000000 (aliases the contiguous window)
+xbox_MemoryLayoutInit: complete
+Xbox memory mapped at host offset 0x7116B01000
+[APU] DSP GP/EP initialized (STUBBED - passthrough mode)
+[AUDIO] SDL openslES output: 48000 Hz, 2 ch, 1024-sample device buffer, queue 8 x 256 samples
+[APU] host audio output active
+[APU] MCPX APU initialized (standalone)
+[APU]   RAM pointer: 0x7116b01000
+[APU]   MMIO base: 0xFE800000 (512KB)
+[APU]   VP: 256 max voices, 32 samples/frame
+[BOOT] emulated APU up
+  MMIO: 0xFE800000..0xFE880000 routed to a device model
+  MMIO: 0xFED00000..0xFED01000 routed to a device model
+  MMIO: 0xFED08000..0xFED09000 routed to a device model
+  OHCI: two controllers at 0xFED00000 and 0xFED08000, 2 ports each, 2 pad(s) on HC0
+[BOOT] NV2A Vulkan renderer registered
+[19:23:44.205] INFO  [THUNK ] === Xbox Kernel Replacement Layer initializing ===
+[19:23:44.205] INFO  [THUNK ] Kernel version: 1.0.5849.1 (emulated)
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 205
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 91
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+  [HEAP] #1: size=288 align=16 → 0x00F80000..0x00F80120 (used 288/50855936)
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.205] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] ERROR [THUNK ] Unresolved kernel ordinal 0
+[19:23:44.206] INFO  [THUNK ] Thunk table: 145/378 resolved, 233 unresolved
+[19:23:44.206] WARN  [THUNK ] WARNING: 233 kernel imports are unresolved - game may crash!
+[19:23:44.206] INFO  [THUNK ] === Xbox Kernel Replacement Layer ready ===
+[options] blur on
+[options] race frame rate 30 FPS (experimental 60 FPS)
+[options] car reflections on
+[19:23:44.206] INFO  [PATH  ] Path init: game=game, save=./.local/share/xboxrecomp
+  Kernel thunk bridge: resolving 121 entries at 0x001F3960
+  Kernel data exports: initialized at Xbox VA 0x00740000
+  Kernel thunk bridge: 121/121 resolved (121 bridged, 0 stub)
+  Synthetic VA range: 0xFE000000-0xFE0001E0
+Starting guest at 0x00164356 (esp=0x00F7FFF0)
+  [THREAD] guest scheduler: priority ready queue, native stacks
+  [THREAD] guest dispatcher: handle events/semaphores, atomic waits
+  [THREAD] guest code serialised under one lock (RECOMP_GIL)
+  [KERNEL] #1: ordinal 255 (slot 73) esp=0x00F7FF9C ret=0x00165C4E
+  [KERNEL] PsCreateSystemThreadEx #1: routine=0x00165B77 ctx1=0x001642E2 ctx2=0x00000000
+  [KERNEL] #2: ordinal 277 (slot 67) esp=0x00F7FF40 ret=0x0016599D
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #3: ordinal 294 (slot 66) esp=0x00F7FF40 ret=0x001659C0
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #4: ordinal 47 (slot 64) esp=0x00F7FF00 ret=0x00165666
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #5: ordinal 107 (slot 11) esp=0x00F7FEE8 ret=0x00165CCF
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #6: ordinal 113 (slot 10) esp=0x00F7FEEC ret=0x00165CDC
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #7: ordinal 24 (slot 0) esp=0x00F7FEC4 ret=0x0016462A
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #8: ordinal 301 (slot 1) esp=0x00F7FED4 ret=0x00164631
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #9: ordinal 149 (slot 44) esp=0x00F7FEE0 ret=0x00165CA4
+  [KERNEL] timer arm/expiry signals serialized (timer fix v1)
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #10: ordinal 184 (slot 91) esp=0x00F7FE50 ret=0x0016811A
+  [KERNEL] NtAllocateVirtualMemory: base=0x00000000 size=1048576 type=0x2000 prot=0x4
+  [KERNEL] timer thread on worker stack slice 0 (top 0x007BFFF0)
+  [HEAP] #2: size=1048576 align=4096 → 0x00F81000..0x01081000 (used 1052672/50855936)
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #11: ordinal 184 (slot 91) esp=0x00F7FE50 ret=0x00168153
+  [KERNEL] NtAllocateVirtualMemory: base=0x00F81000 size=4096 type=0x1000 prot=0x4
+  [KERNEL] → MEM_COMMIT on existing region 0x00F81000, no-op
+  [KERNEL] → returned 0x00000000
+  [HEAP] #3: size=288 align=16 → 0x01081000..0x01081120 (used 1052960/50855936)
+  [KERNEL] #12: ordinal 291 (slot 93) esp=0x00F7FE60 ret=0x0016825B
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #13: ordinal 202 (slot 57) esp=0x00F7FEA8 ret=0x00164EA1
+  [PATH] \Device\Harddisk0\partition1\
+[FILEOPEN] caller=00164EA1 token=48000001 options=00800021 path=game
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #14: ordinal 218 (slot 56) esp=0x00F7FEAC ret=0x00164EBC
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #15: ordinal 187 (slot 2) esp=0x00F7FEBC ret=0x00164EC7
+  [KERNEL] NtClose: handle=0x48000001
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #16: ordinal 67 (slot 50) esp=0x00F7FF00 ret=0x001656F3
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #17: ordinal 190 (slot 60) esp=0x00F7FC18 ret=0x0016500F
+  [PATH] \Device\Harddisk0\partition1\TDATA
+[FILEOPEN] caller=0016500F token=48000001 options=00004021 path=./.local/share/xboxrecomp/TitleData
+  [FILE] -> 0x00000000
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #18: ordinal 187 (slot 2) esp=0x00F7FC38 ret=0x0016501F
+  [KERNEL] NtClose: handle=0x48000001
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #19: ordinal 289 (slot 5) esp=0x00F7FC34 ret=0x0016508F
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #20: ordinal 190 (slot 60) esp=0x00F7FC18 ret=0x001650CC
+  [PATH] \Device\Harddisk0\partition1\TDATA\45410047
+[FILEOPEN] caller=001650CC token=48000001 options=00004021 path=./.local/share/xboxrecomp/TitleData//45410047
+  [FILE] -> 0x00000000
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #21: ordinal 187 (slot 2) esp=0x00F7FC38 ret=0x001652DF
+  [KERNEL] NtClose: handle=0x48000001
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #22: ordinal 67 (slot 50) esp=0x00F7FC34 ret=0x001652F1
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #23: ordinal 190 (slot 60) esp=0x00F7FC18 ret=0x0016500F
+  [PATH] \Device\Harddisk0\partition1\UDATA
+[FILEOPEN] caller=0016500F token=48000001 options=00004021 path=./.local/share/xboxrecomp/UserData
+  [FILE] -> 0x00000000
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #24: ordinal 187 (slot 2) esp=0x00F7FC38 ret=0x0016501F
+  [KERNEL] NtClose: handle=0x48000001
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #25: ordinal 289 (slot 5) esp=0x00F7FC34 ret=0x0016508F
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #26: ordinal 190 (slot 60) esp=0x00F7FC18 ret=0x001650CC
+  [PATH] \Device\Harddisk0\partition1\UDATA\45410047
+[FILEOPEN] caller=001650CC token=48000001 options=00004021 path=./.local/share/xboxrecomp/UserData//45410047
+  [FILE] -> 0x00000000
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #27: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665C8
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #28: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #29: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #30: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #31: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #32: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #33: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #34: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #35: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #36: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #37: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #38: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #39: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #40: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #41: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #42: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #43: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #44: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #45: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #46: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #47: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #48: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665C8
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #49: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #50: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #51: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #52: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #53: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #54: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #55: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #56: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #57: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #58: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #59: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #60: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #61: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #62: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #63: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #64: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #65: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #66: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000001
+  [KERNEL] #67: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665C8
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #68: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #69: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #70: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #71: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #72: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #73: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #74: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #75: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #76: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #77: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #78: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #79: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #80: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #81: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #82: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #83: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #84: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #85: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #86: ordinal 289 (slot 5) esp=0x00F7FC0C ret=0x001665E4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #87: ordinal 279 (slot 86) esp=0x00F7FC08 ret=0x001665F4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #88: ordinal 289 (slot 5) esp=0x00F7FC34 ret=0x00165185
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #89: ordinal 190 (slot 60) esp=0x00F7FC18 ret=0x001651B5
+  [PATH] \Device\Harddisk0\partition1\UDATA\45410047\TitleMeta.xbx
+[FILEOPEN] caller=001651B5 token=48000002 options=00000022 path=./.local/share/xboxrecomp/UserData//45410047/TitleMeta.xbx
+  [FILE] -> 0x00000000
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #90: ordinal 211 (slot 59) esp=0x00F7FC28 ret=0x001651D7
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #91: ordinal 187 (slot 2) esp=0x00F7FC38 ret=0x00165284
+  [KERNEL] NtClose: handle=0x48000002
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #92: ordinal 289 (slot 5) esp=0x00F7FBBC ret=0x00164F1C
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #93: ordinal 190 (slot 60) esp=0x00F7FBA0 ret=0x00164F4C
+  [PATH] \Device\Harddisk0\partition1\UDATA\45410047\TitleImage.xbx
+[FILEOPEN] caller=00164F4C token=48000002 options=00000022 path=./.local/share/xboxrecomp/UserData//45410047/TitleImage.xbx
+  [FILE] -> 0x00000000
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #94: ordinal 211 (slot 59) esp=0x00F7FBB0 ret=0x00164F69
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #95: ordinal 187 (slot 2) esp=0x00F7FBC0 ret=0x00164FB5
+  [KERNEL] NtClose: handle=0x48000002
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #96: ordinal 187 (slot 2) esp=0x00F7FC38 ret=0x001652DF
+  [KERNEL] NtClose: handle=0x48000001
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #97: ordinal 67 (slot 50) esp=0x00F7FC34 ret=0x001652F1
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #98: ordinal 202 (slot 57) esp=0x00F7FB80 ret=0x001667BC
+  [PATH] \Device\Harddisk0\partition0
+[FILEOPEN] caller=001667BC token=48000001 options=00000010 path=./.local/share/xboxrecomp/Partition0.img
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #99: ordinal 219 (slot 82) esp=0x00F7FB78 ret=0x001667F1
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #100: ordinal 236 (slot 58) esp=0x00F7FB70 ret=0x00166991
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #101: ordinal 187 (slot 2) esp=0x00F7FB94 ret=0x0016699C
+  [KERNEL] NtClose: handle=0x48000001
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #102: ordinal 289 (slot 5) esp=0x00F7FDD4 ret=0x00166A1D
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #103: ordinal 289 (slot 5) esp=0x00F7FDD4 ret=0x00166A2A
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #104: ordinal 202 (slot 57) esp=0x00F7FD40 ret=0x00169991
+  [PATH] \Device\Harddisk0\Partition5
+[FILEOPEN] caller=00169991 token=48000001 options=00000018 path=./.local/share/xboxrecomp/Partition5.img
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #105: ordinal 196 (slot 63) esp=0x00F7FD28 ret=0x001699C3
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #106: ordinal 196 (slot 63) esp=0x00F7FD28 ret=0x001699FF
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #107: ordinal 277 (slot 67) esp=0x00F7FB7C ret=0x00168352
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #108: ordinal 184 (slot 91) esp=0x00F7FB14 ret=0x0016708E
+  [KERNEL] NtAllocateVirtualMemory: base=0x00F82000 size=8192 type=0x1000 prot=0x4
+  [KERNEL] → MEM_COMMIT on existing region 0x00F82000, no-op
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #109: ordinal 294 (slot 66) esp=0x00F7FB7C ret=0x00168903
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #110: ordinal 128 (slot 45) esp=0x00F7FD4C ret=0x00169B19
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #111: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169B41
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #112: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #113: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #114: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #115: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #116: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #117: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #118: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #119: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #120: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #121: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #122: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #123: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #124: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #125: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #126: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #127: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #128: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #129: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #130: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #131: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #132: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #133: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #134: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #135: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169BD6
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #136: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169C24
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #137: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169C24
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #138: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169C24
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #139: ordinal 236 (slot 58) esp=0x00F7FD30 ret=0x00169C24
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #140: ordinal 277 (slot 67) esp=0x00F7FCAC ret=0x00168AE3
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #141: ordinal 294 (slot 66) esp=0x00F7FCA8 ret=0x00168C6B
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #142: ordinal 200 (slot 84) esp=0x00F7FD28 ret=0x00169C5E
+  [FILE] NtFsControlFile(0x90020) - stub
+  [KERNEL] → returned 0xC00000BB
+  [KERNEL] #143: ordinal 187 (slot 2) esp=0x00F7FD4C ret=0x00169C67
+  [KERNEL] NtClose: handle=0x48000001
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #144: ordinal 202 (slot 57) esp=0x00F7FD84 ret=0x00164EA1
+  [PATH] \Device\Harddisk0\Partition5\
+[FILEOPEN] caller=00164EA1 token=48000001 options=00800021 path=./.local/share/xboxrecomp/Cache
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #145: ordinal 218 (slot 56) esp=0x00F7FD88 ret=0x00164EBC
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #146: ordinal 187 (slot 2) esp=0x00F7FD98 ret=0x00164EC7
+  [KERNEL] NtClose: handle=0x48000001
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #147: ordinal 67 (slot 50) esp=0x00F7FDD4 ret=0x00166A86
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #148: ordinal 24 (slot 0) esp=0x00F7FEE4 ret=0x00166678
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #149: ordinal 203 (slot 53) esp=0x00F7EC70 ret=0x001648B3
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #150: ordinal 215 (slot 52) esp=0x00F7EC68 ret=0x001648DB
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #151: ordinal 187 (slot 2) esp=0x00F7EC70 ret=0x001648E6
+  [KERNEL] NtClose: handle=0xDEAD0001
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #152: ordinal 289 (slot 5) esp=0x00F7E9CC ret=0x001662AB
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #153: ordinal 190 (slot 60) esp=0x00F7E9B4 ret=0x00166368
+  [PATH] \Device\Harddisk0\partition1\TDATA\45410047\$u\contentmeta.xbx
+[FILEOPENFAIL] caller=00166368 status=C0000034 path=t:\$u\contentmeta.xbx
+  [FILE] -> 0xC0000034 FAILED (win32 err=0)
+  [KERNEL] → returned 0xC0000034
+  [KERNEL] #154: ordinal 301 (slot 1) esp=0x00F7E9CC ret=0x00163BE8
+  [KERNEL] → returned 0x00000002
+  [KERNEL] #155: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #156: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #157: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #158: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #159: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #160: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #161: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #162: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #163: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #164: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #165: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #166: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #167: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #168: ordinal 291 (slot 93) esp=0x00F7FEE8 ret=0x001BAEE4
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #169: ordinal 277 (slot 67) esp=0x00F7FD78 ret=0x00168352
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #170: ordinal 294 (slot 66) esp=0x00F7FD78 ret=0x00168903
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #171: ordinal 277 (slot 67) esp=0x00F7FF28 ret=0x00165AFF
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #172: ordinal 294 (slot 66) esp=0x00F7FF28 ret=0x00165B37
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #173: ordinal 277 (slot 67) esp=0x00F7FD70 ret=0x00168352
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #174: ordinal 294 (slot 66) esp=0x00F7FD70 ret=0x00168903
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #175: ordinal 277 (slot 67) esp=0x00F7FD70 ret=0x00168352
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #176: ordinal 294 (slot 66) esp=0x00F7FD70 ret=0x00168903
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #177: ordinal 277 (slot 67) esp=0x00F7FD78 ret=0x00168352
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #178: ordinal 294 (slot 66) esp=0x00F7FD78 ret=0x00168903
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #179: ordinal 277 (slot 67) esp=0x00F7FEF4 ret=0x001B9AF5
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #180: ordinal 277 (slot 67) esp=0x00F7FD34 ret=0x00168352
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #181: ordinal 294 (slot 66) esp=0x00F7FD34 ret=0x00168903
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #182: ordinal 294 (slot 66) esp=0x00F7FEF4 ret=0x001B9A28
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #183: ordinal 128 (slot 45) esp=0x00F7FF24 ret=0x001B5A24
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #184: ordinal 277 (slot 67) esp=0x00F7FEF0 ret=0x001B9AF5
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #185: ordinal 294 (slot 66) esp=0x00F7FEF0 ret=0x001B9A28
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #186: ordinal 277 (slot 67) esp=0x00F7FEF0 ret=0x001B9AF5
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #187: ordinal 294 (slot 66) esp=0x00F7FEF0 ret=0x001B9A28
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #188: ordinal 277 (slot 67) esp=0x00F7FEF0 ret=0x001B9AF5
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #189: ordinal 294 (slot 66) esp=0x00F7FEF0 ret=0x001B9A28
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #190: ordinal 277 (slot 67) esp=0x00F7FEF0 ret=0x001B9AF5
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #191: ordinal 294 (slot 66) esp=0x00F7FEF0 ret=0x001B9A28
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #192: ordinal 277 (slot 67) esp=0x00F7FEEC ret=0x001B9AF5
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #193: ordinal 294 (slot 66) esp=0x00F7FEEC ret=0x001B9A28
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #194: ordinal 277 (slot 67) esp=0x00F7FEEC ret=0x001B9AF5
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #195: ordinal 294 (slot 66) esp=0x00F7FEEC ret=0x001B9A28
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #196: ordinal 277 (slot 67) esp=0x00F7FEEC ret=0x001B9AF5
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #197: ordinal 294 (slot 66) esp=0x00F7FEEC ret=0x001B9A28
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #198: ordinal 277 (slot 67) esp=0x00F7FEEC ret=0x001B9AF5
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #199: ordinal 294 (slot 66) esp=0x00F7FEEC ret=0x001B9A28
+  [KERNEL] → returned 0x00000000
+  [KERNEL] #200: ordinal 277 (slot 67) esp=0x00F7FEF0 ret=0x001B9AF5
+  [KERNEL] → returned 0x00000000
+  [BRIDGE] NtCreateEvent: handle_ptr=0x00F7FEB4 type=1 init=0 → status=0x00000000 handle=0xA1EE9300
+  [KERNEL] PsCreateSystemThreadEx #2: routine=0x00165B77 ctx1=0x00193A90 ctx2=0x00F7FE94
+  [HEAP] #4: size=524288 align=4096 → 0x01082000..0x01102000 (used 1581056/50855936)
+  [HEAP] #5: size=288 align=16 → 0x01102000..0x01102120 (used 1581344/50855936)
+  [KERNEL] PsCreateSystemThreadEx: spawned worker 0x00165B77 (ctx=0x00193A90, stack top 0x01101FF0)
+  [KERNEL] KeSetBasePriorityThread(0x01102000, 2)
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+  [KERNEL] PsCreateSystemThreadEx #3: routine=0x00165B77 ctx1=0x001BBF39 ctx2=0x00F7FE74
+  [HEAP] #6: size=524288 align=4096 → 0x01103000..0x01183000 (used 2109440/50855936)
+  [HEAP] #7: size=288 align=16 → 0x01183000..0x01183120 (used 2109728/50855936)
+  [KERNEL] PsCreateSystemThreadEx: spawned worker 0x00165B77 (ctx=0x001BBF39, stack top 0x01182FF0)
+  [BRIDGE] NtCreateEvent: handle_ptr=0x00F7FCEC type=1 init=0 → status=0x00000000 handle=0xA1F0CF00
+  [BRIDGE] NtCreateEvent: handle_ptr=0x00F7FD14 type=0 init=0 → status=0x00000000 handle=0xA1F0D200
+  [KERNEL] PsCreateSystemThreadEx #4: routine=0x00165B77 ctx1=0x00193A90 ctx2=0x00F7FCE8
+  [HEAP] #8: size=524288 align=4096 → 0x01184000..0x01204000 (used 2637824/50855936)
+  [HEAP] #9: size=288 align=16 → 0x01204000..0x01204120 (used 2638112/50855936)
+  [KERNEL] PsCreateSystemThreadEx: spawned worker 0x00165B77 (ctx=0x00193A90, stack top 0x01203FF0)
+  [KERNEL] KeSetBasePriorityThread(0x01204000, 1)
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000002 handle=0xb4000072a1f0cf00 timeout=INFINITE
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000003 handle=0xb4000072a1f0d200 timeout=INFINITE
+  [PATH] \Device\CdRom0\NFSUNDER\ZDIR.BIN
+[FILEOPENFAIL] caller=00166368 status=C0000034 path=d:\NFSUNDER\ZDIR.BIN
+  [FILE] -> 0xC0000034 FAILED (win32 err=0)
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000002 handle=0xb4000072a1f0cf00 timeout=INFINITE
+  [PATH] \Device\CdRom0\Config.bin
+[FILEOPENFAIL] caller=00166368 status=C0000034 path=d:\Config.bin
+  [FILE] -> 0xC0000034 FAILED (win32 err=0)
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000002 handle=0xb4000072a1f0cf00 timeout=INFINITE
+  [KERNEL] KeConnectInterrupt: vector 3 -> routine 0x001D99B0 context 0x001E0618
+[UNIMPL] untranslated instruction REACHED: `out dx, al` at 0x001D5C34 (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `wbinvd` at 0x001D9164 (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[D3D] GPU semaphore at 0x838F0000
+[PB] bulk upload verified: kind 3 packets 1, direct=0 shadow=0, data/registers/dirty/cursors/versions identical
+[PB] bulk upload verified: kind 2 packets 1, direct=0 shadow=0, data/registers/dirty/cursors/versions identical
+  [KERNEL] irq 3 -> ISR claimed it
+  [PB] NOP(40) trap handled, 1 handled so far (PMC_INTR 00000000 EN 00000001 PGRAPH_INTR 00000000 irql-raised 0)
+  [KERNEL] irq 3 -> ISR claimed it
+  [NV2A] vblank -> ISR claimed it
+  [KERNEL] irq 3 -> ISR declined it
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [KERNEL] irq 3 -> ISR claimed it
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+  [KERNEL] irq 3 -> ISR claimed it
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+  [NV2A] vblank -> ISR claimed it
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [VK] Adreno (TM) 650, Vulkan 1.1.295
+  [VK] XR GPU submission: two frame slots, timestamp bits 48
+  [VK] passes: render pass objects + VK_EXT_extended_dynamic_state (no Vulkan 1.3)
+  [VK] XR fixed foveation needs dynamic rendering; using full shading
+  [VK] XR multiview enabled (max views 6); one CPU draw for both eyes
+  [VK] immutable dynamic descriptor sets enabled
+  [VK] pipeline cache: 183 KB from vkpipecache.bin
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+  [NV2A] vblank -> ISR claimed it
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [KERNEL] NtWaitForSingleObjectEx: token=0x48000001 handle=0xb4000072a1ee9300 timeout=INFINITE
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[XR] Replay hand-source tracking available: left=1 right=1
+[XR] Display-encoded game colors: RGBA8 sRGB swapchains, gamma-preserving copy
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[XR] eye 0: 1440x1584, 3 images
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[XR] eye 1: 1440x1584, 3 images
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[XR] cinema: 1920x1440; menu quad 4.8x3.6 m at 3 m
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [VK] ready (headless): BC yes, depth D24S8, depth clamp yes, UBO align 64
+  [VK] single-instance shader specialization enabled
+  [VK] shared checked instances off
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [VK] fragment check specialization enabled
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+[UNIMPL] untranslated instruction REACHED: `in al, dx` at 0x001D9C2D (a no-op; set RECOMP_UNIMPL_TRAP=1 to stop here)
+  [VK] prewarm: 55 programs (110 SPIR-V from cache), 199 pipelines in 605 ms
+  [VK] Cockpit Tripo textured gloves: 5980 triangles per hand, free-position one/two-hand steering enabled
+  [VK] Cockpit loaded: 50633 triangles, 4096x4096 atlas; included in the normal camera cycle
+[XR] display refresh changed 72.00 -> 90.00 Hz
+[XR] session state 1
+[XR] session state 2
+[XR] display refresh 90.00 Hz (distinct from game FPS)
+[XR] sustained performance hints: CPU=1 GPU=1
+[XR] frame 1: render=1 tracked=1 recentered=1 flags=0xf state=2
+  [VK] XR target 640x480 stored at 1440x1584 (eye scale 1.00)
+  [VK] XR image-stage barriers off
+  [VK] XR depth attachment layout: general
+  [HEAP] #10: size=432 align=16 → 0x01204120..0x012042D0 (used 2638544/50855936)
+  [HEAP] #11: size=432 align=16 → 0x012042D0..0x01204480 (used 2638976/50855936)
+  [HEAP] #12: size=432 align=16 → 0x01204480..0x01204630 (used 2639408/50855936)
+  [KERNEL] KeConnectInterrupt: vector 1 -> routine 0x001F2297 context 0x80000784
+  [HEAP] #13: size=48 align=16 → 0x01204630..0x01204660 (used 2639456/50855936)
+  [HEAP] #14: size=192 align=16 → 0x01204660..0x01204720 (used 2639648/50855936)
+  [HEAP] #15: size=1360 align=16 → 0x01204720..0x01204C70 (used 2641008/50855936)
+  [HEAP] #16: size=32 align=16 → 0x01204C70..0x01204C90 (used 2641040/50855936)
+  [KERNEL] KeConnectInterrupt: vector 6 -> routine 0x001EA940 context 0x01204740
+  [OHCI0] operational after 1468 ms; device arriving on port 1
+  [OHCI0] HcHCCA = 0x039F1000, HcControlHeadED = 0x039F16A0
+  [OHCI0] periodic list enabled (HcControl=000000BE HCCA=039F1000)
+  [OHCI0] ISR 0x001F2297 kinterrupt 0x002DFEA0 context 0x80000784 [context]=0xFED00000
+  [OHCI0] ISR on worker stack slice 1 (top 0x007FFFF0)
+  [OHCI0] raised 00000040 -> ISR claimed it
+[APU] started by the title (SECTL=0000000F FECTL=0000100F)
+  [HEAP] #17: size=40976 align=16 → 0x01204C90..0x0120ECA0 (used 2682016/50855936)
+  [KERNEL] KeConnectInterrupt: vector 5 -> routine 0x001E5AC8 context 0x01204724
+  DSP ack: command word 0x83A34810 will be completed immediately
+  [HEAP] #18: size=380928 align=16 → 0x0120ECA0..0x0126BCA0 (used 3062944/50855936)
+  [HEAP] #19: size=352 align=16 → 0x0126BCA0..0x0126BE00 (used 3063296/50855936)
+  [HEAP] #20: size=240 align=16 → 0x0126BE00..0x0126BEF0 (used 3063536/50855936)
+  [HEAP] #21: size=352 align=16 → 0x0126BEF0..0x0126C050 (used 3063888/50855936)
+  [HEAP] #22: size=240 align=16 → 0x0126C050..0x0126C140 (used 3064128/50855936)
+  [HEAP] #23: size=352 align=16 → 0x0126C140..0x0126C2A0 (used 3064480/50855936)
+  [HEAP] #24: size=48 align=16 → 0x0126C2A0..0x0126C2D0 (used 3064528/50855936)
+  [HEAP] #25: size=240 align=16 → 0x0126C2D0..0x0126C3C0 (used 3064768/50855936)
+  [HEAP] #26: size=352 align=16 → 0x0126C3C0..0x0126C520 (used 3065120/50855936)
+  [HEAP] #27: size=48 align=16 → 0x0126C520..0x0126C550 (used 3065168/50855936)
+  [HEAP] #28: size=240 align=16 → 0x0126C550..0x0126C640 (used 3065408/50855936)
+  [HEAP] #29: size=352 align=16 → 0x0126C640..0x0126C7A0 (used 3065760/50855936)
+  [HEAP] #30: size=48 align=16 → 0x0126C7A0..0x0126C7D0 (used 3065808/50855936)
+  [HEAP] #31: size=240 align=16 → 0x0126C7D0..0x0126C8C0 (used 3066048/50855936)
+  [HEAP] #32: size=352 align=16 → 0x0126C8C0..0x0126CA20 (used 3066400/50855936)
+  [KERNEL] PsCreateSystemThreadEx #5: routine=0x00165B77 ctx1=0x001A5C60 ctx2=0x00000000
+  [KERNEL] PsCreateSystemThreadEx: spawned worker 0x00165B77 (ctx=0x001A5C60, stack top 0x01303FF0)
+  [KERNEL] KeSetBasePriorityThread(0x01304000, 16)
+[NFSU1 VR] UI race=0 menu=1 settings-access=0 (active package chain)
+  [PATH] \Device\CdRom0\LANGUAGES\LANGUAGE_ENGLISH.BIN
+[FILEOPEN] caller=00166368 token=48000008 options=00000060 path=game/LANGUAGES/LANGUAGE_ENGLISH.bin
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\LANGUAGES\LANGUAGE_FRENCH.BIN
+[FILEOPENFAIL] caller=00166368 status=C0000034 path=d:\LANGUAGES\LANGUAGE_FRENCH.BIN
+  [FILE] -> 0xC0000034 FAILED (win32 err=0)
+  [PATH] \Device\CdRom0\LANGUAGES\LANGUAGE_GERMAN.BIN
+[FILEOPENFAIL] caller=00166368 status=C0000034 path=d:\LANGUAGES\LANGUAGE_GERMAN.BIN
+  [FILE] -> 0xC0000034 FAILED (win32 err=0)
+  [PATH] \Device\CdRom0\LANGUAGES\LANGUAGE_ITALIAN.BIN
+[FILEOPENFAIL] caller=00166368 status=C0000034 path=d:\LANGUAGES\LANGUAGE_ITALIAN.BIN
+  [FILE] -> 0xC0000034 FAILED (win32 err=0)
+  [PATH] \Device\CdRom0\LANGUAGES\LANGUAGE_SPANISH.BIN
+[FILEOPENFAIL] caller=00166368 status=C0000034 path=d:\LANGUAGES\LANGUAGE_SPANISH.BIN
+  [FILE] -> 0xC0000034 FAILED (win32 err=0)
+  [PATH] \Device\CdRom0\LANGUAGES\LANGUAGE_DUTCH.BIN
+[FILEOPENFAIL] caller=00166368 status=C0000034 path=d:\LANGUAGES\LANGUAGE_DUTCH.BIN
+  [FILE] -> 0xC0000034 FAILED (win32 err=0)
+  [PATH] \Device\CdRom0\LANGUAGES\LANGUAGE_SWEDISH.BIN
+[FILEOPENFAIL] caller=00166368 status=C0000034 path=d:\LANGUAGES\LANGUAGE_SWEDISH.BIN
+  [FILE] -> 0xC0000034 FAILED (win32 err=0)
+  [CS] thread 1010 waiting on guest lock 0x838EF590 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=3142 leaves=3140 (outstanding 2)
+  [CS]     guest 0x001BD31D
+  [CS]     guest 0x00194B66
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x838EF590
+  [PATH] \Device\CdRom0\LANGUAGES\LANGUAGE_LARGEST.BIN
+[FILEOPEN] caller=00166368 token=48000009 options=00000060 path=game/LANGUAGES/LANGUAGE_LARGEST.bin
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\LANGUAGES\LANGUAGE_LABELS.BIN
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/LANGUAGES/LANGUAGE_LABELS.bin
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\GLOBAL\GLOBALB.LZC
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/GLOBAL/GlobalB.lzc
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\EXHAUST\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/CARS/EXHAUST/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\BRAKES\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=48000009 options=00000060 path=game/CARS/BRAKES/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\BRAKES\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/CARS/BRAKES/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\PLATES\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=48000008 options=00000060 path=game/CARS/PLATES/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\PLATES\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/CARS/PLATES/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\GLOBAL\GLOBALB.LZC
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/GLOBAL/GlobalB.lzc
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\EXHAUST\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=48000009 options=00000060 path=game/CARS/EXHAUST/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\BRAKES\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/CARS/BRAKES/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\BRAKES\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=48000008 options=00000060 path=game/CARS/BRAKES/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [CS] thread 1010 waiting on guest lock 0x838EF590 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=4124 leaves=4122 (outstanding 2)
+  [CS]     guest 0x001BD31D
+  [CS]     guest 0x00194B66
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x838EF590
+  [PATH] \Device\CdRom0\CARS\PLATES\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/CARS/PLATES/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [CS] thread 1010 waiting on guest lock 0x838EF590 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=4191 leaves=4189 (outstanding 2)
+  [CS]     guest 0x001BD31D
+  [CS]     guest 0x00194B66
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x838EF590
+  [PATH] \Device\CdRom0\CARS\PLATES\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/CARS/PLATES/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [CS] thread 1010 waiting on guest lock 0x838EF590 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=4259 leaves=4257 (outstanding 2)
+  [CS]     guest 0x001BD31D
+  [CS]     guest 0x00194B66
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x838EF590
+  [PATH] \Device\CdRom0\GLOBAL\DYNTEX.BIN
+[FILEOPEN] caller=00166368 token=48000009 options=00000060 path=game/GLOBAL/DYNTEX.BIN
+  [FILE] -> 0x00000000
+[PB] bulk upload verified: kind 1 packets 1, direct=0 shadow=0, data/registers/dirty/cursors/versions identical
+  [VK] instancing off (uniform range 65536, alignment 64)
+  [VK] XR target 320x240 stored at 720x792 (eye scale 1.00)
+  [VK] XR isolated vertex layout reuse: off
+  [VK] XR target 320x240 stored at 720x792 (eye scale 1.00)
+  [VK] XR target 320x240 stored at 720x792 (eye scale 1.00)
+  [VK] XR target 320x240 stored at 720x792 (eye scale 1.00)
+  [VK] XR target 640x480 stored at 1440x1584 (eye scale 1.00)
+[XR] submitted 1: cinema quad
+[XR] session state 3
+[XR] session state 4
+[XR] session state 5
+[VR] gamepad connected: Device 0x85A4EE54F6DD0594
+[XR] input mode: menu (original face buttons and D-pad)
+[XR] frame 2: render=1 tracked=1 recentered=1 flags=0xf state=5
+  [AV] SetDisplayMode mode=0x0801010D format=0x00000012 pitch=2560 fb=0x03370000
+[19:23:45.853] INFO  [HAL   ] AvSetDisplayMode: step=0 mode=0x801010D format=0x12 pitch=2560 fb=0x3370000
+[19:23:45.853] WARN  [HAL   ] AvSendTVEncoderOption: unknown option 0x0F
+  [PATH] \Device\CdRom0\GLOBAL\HUDTEX.BIN
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/GLOBAL/HUDTEX.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=48000008 options=00000060 path=game/CARS/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\WHEELS\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/CARS/WHEELS/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\WHEELS\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/CARS/WHEELS/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [CS] thread 1010 waiting on guest lock 0x002CDF84 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=5864 leaves=5862 (outstanding 2)
+  [CS]     guest 0x002CDF84
+  [CS]     guest 0x0014EA1A
+  [CS]     guest 0x002CDF80
+  [CS]     guest 0x00194C89
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS] thread 1006 waiting on guest lock 0x002CDF84 (held by thread 0)
+  [CS] enters=5867 leaves=5865 (outstanding 2)
+  [CS]     guest 0x002CDF84
+  [CS]     guest 0x0014EEAA
+  [CS]     guest 0x002CDF80
+  [CS]     guest 0x001454D9
+  [CS]     guest 0x002C6534
+  [CS]     guest 0x0004EA96
+  [CS]     guest 0x002C6534
+  [CS]     guest 0x0011B2B7
+  [CS]     guest 0x0012205F
+  [CS]     guest 0x0004F03A
+  [CS] thread 1010 acquired 0x002CDF84
+  [CS] thread 1006 acquired 0x002CDF84
+  [CS] thread 1010 waiting on guest lock 0x002CDF84 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=5893 leaves=5891 (outstanding 2)
+  [CS]     guest 0x002CDF84
+  [CS]     guest 0x0014EA1A
+  [CS]     guest 0x002CDF80
+  [CS]     guest 0x00194C89
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x002CDF84
+  [OHCI0] raised 00000040 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000004 -> ISR claimed it
+  [OHCI0] TD 039F2F20 ep 0 -> cc 9 (ED 039F1670 info 00080001, TD info E3F00000, next 039F2F00, ED tail 039F2E40) own | 039F2F20 839F1670 002D452C 00000800
+    TD 039F2F00 info E2F00000 cbp 002D45DC next 039F2EE0 be 002D45E3 | 039F2F00 839F1670 002D452C 00000800
+    TD 039F2EE0 info E3F00000 cbp 002D45E4 next 039F2EC0 be 002D45EB | 039F2EE0 839F1670 002D452C 00000800
+    TD 039F2EC0 info E2F00000 cbp 002D45EC next 039F2EA0 be 002D45F3 | 039F2EC0 839F1670 002D452C 00000800
+    TD 039F2EA0 info E3F00000 cbp 002D45F4 next 039F2E80 be 002D45FB | 039F2EA0 839F1670 002D452C 00000800
+    TD 039F2E80 info E2F40000 cbp 002D45FC next 039F2E60 be 002D4603 | 039F2E80 839F1670 002D452C 00000800
+    TD 039F2E60 info E3080000 cbp 00000000 next 039F2E40 be 00000000 | 039F2E60 839F1670 002D452C 00020002
+    tail TD 039F2E40 info 00000000 next FFFFFFFF | 039F2E40 839F2E20 00000000 00030000
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000004 -> ISR claimed it
+  [KERNEL] PsCreateSystemThreadEx #6: routine=0x00165B77 ctx1=0x00193A90 ctx2=0x00F7FE50
+  [KERNEL] PsCreateSystemThreadEx: spawned worker 0x00165B77 (ctx=0x00193A90, stack top 0x01384FF0)
+  [KERNEL] KeSetBasePriorityThread(0x01385000, -2)
+  [PATH] \Device\Harddisk0\partition1\UDATA\45410047\
+[FILEOPEN] caller=00166D0E token=4800000D options=00800021 path=./.local/share/xboxrecomp/UserData//45410047
+  [PATH] \Device\CdRom0\FRONTEND\FRONTA.BUN
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/FRONTEND/FRONTA.BUN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\FRONTEND\FRONTB.LZC
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/FRONTEND/FrontB.lzc
+  [FILE] -> 0x00000000
+  [VK] XR target 640x480 stored at 1440x1584 (eye scale 1.00)
+  [OHCI0] periodic slot 0 -> ED 039F1640 info=00205081
+  [OHCI0] raised 00000002 -> ISR claimed it
+[PB] bulk upload verified: kind 3 packets 256, direct=0 shadow=0, data/registers/dirty/cursors/versions identical
+[hitch] frame 2: 1090 ms -- 0 programs compiled (0 ms), 0 textures 0.0 MB (0 ms), 62 draws
+  [OHCI0] pad 1 (address 1, port 1) polled
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+[TrackingUtils][WARNING]: Requested historical tracking state too far in the past; oldest: 31153.780335s, requested: 31153.100148s
+[XR] submitted 2: cinema quad
+[XR] display refresh changed 90.00 -> 72.00 Hz
+[XR] frame 3: render=1 tracked=1 recentered=1 flags=0xf state=5
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [OHCI0] raised 00000002 -> ISR claimed it
+  [PATH] \Device\CdRom0\FRONTEND\ROAD_SEGMENT.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/FRONTEND/Road_Segment.bin
+  [FILE] -> 0x00000000
+[hitch] frame 3: 76 ms -- 0 programs compiled (0 ms), 1 textures 0.0 MB (0 ms), 63 draws
+[XR] submitted 3: cinema quad
+[PB] bulk upload verified: kind 2 packets 256, direct=0 shadow=0, data/registers/dirty/cursors/versions identical
+  [KERNEL] PsTerminateSystemThread: status=0x00000000 (worker)
+  [HEAP] free #1 va=0x01284000 blocks=468
+  [HEAP] free #2 va=0x0127E840 blocks=468
+  [HEAP] free #3 va=0x0127E750 blocks=468
+  [HEAP] free #4 va=0x0127E720 blocks=468
+  [HEAP] free #5 va=0x0127E5C0 blocks=468
+  [HEAP] free #6 va=0x0127E4D0 blocks=468
+  [HEAP] free #7 va=0x0127E4A0 blocks=468
+  [HEAP] free #8 va=0x0127E340 blocks=468
+  [OHCI0] irq held off by guest IRQL (depth 1, status=0x02)
+  [CONTIG] free #1 va=0x83A0D000 (top 59748 KB, 30 blocks)
+  [CONTIG] free #2 va=0x83A0E000 (top 59748 KB, 28 blocks)
+  [CONTIG] free #3 va=0x839F3000 (top 59748 KB, 28 blocks)
+  [CONTIG] free #4 va=0x839F5000 (top 59748 KB, 27 blocks)
+  [KERNEL] KeConnectInterrupt: vector 6 -> routine 0x001EA940 context 0x01204740
+[PB] bulk upload verified: kind 1 packets 256, direct=0 shadow=0, data/registers/dirty/cursors/versions identical
+  [KERNEL] KeConnectInterrupt: vector 5 -> routine 0x001E5AC8 context 0x01204724
+  [KERNEL] PsCreateSystemThreadEx #7: routine=0x00165B77 ctx1=0x001A5C60 ctx2=0x00000000
+  [KERNEL] PsCreateSystemThreadEx: spawned worker 0x00165B77 (ctx=0x001A5C60, stack top 0x01303FF0)
+  [KERNEL] KeSetBasePriorityThread(0x01385120, 16)
+  [PATH] \Device\CdRom0\sound\Evt_Sys\Global_.csi
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/Evt_Sys/Global_.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\NFSU_Streams.csi
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/Evt_Sys/NFSU_Streams.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\ENGINE_EVTSYS.csi
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/Evt_Sys/ENGINE_EVTSYS.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\COLLISION_EVTS.csi
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/SOUND/Evt_Sys/COLLISION_EVTS.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_FE.csi
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_FE.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_TURBO.csi
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_TURBO.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_ENVIRO.csi
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_ENVIRO.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Global\FE_COMMON_MB.abk
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/Global/FE_COMMON_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\FE\FE_MB.abk
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/SOUND/FE/FE_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_Music_UG0_MB.abk
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/strmBank/STRM_Music_UG0_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_English_Speech_MB.abk
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/strmBank/STRM_English_Speech_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\Global_.csi
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/Evt_Sys/Global_.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\NFSU_Streams.csi
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/Evt_Sys/NFSU_Streams.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\ENGINE_EVTSYS.csi
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/SOUND/Evt_Sys/ENGINE_EVTSYS.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\COLLISION_EVTS.csi
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/Evt_Sys/COLLISION_EVTS.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_FE.csi
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_FE.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_TURBO.csi
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_TURBO.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_ENVIRO.csi
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_ENVIRO.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Global\FE_COMMON_MB.abk
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/SOUND/Global/FE_COMMON_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\FE\FE_MB.abk
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/FE/FE_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_Music_UG0_MB.abk
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/strmBank/STRM_Music_UG0_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_English_Speech_MB.abk
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/strmBank/STRM_English_Speech_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\MOVIES\na_boot.mad
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/MOVIES/na_boot.mad
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\MOVIES\na_boot.mad
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/MOVIES/na_boot.mad
+  [FILE] -> 0x00000000
+[NFSU1 movie] Native EA MAD decoding active (512x256)
+  [AV] SetDisplayMode mode=0x0801010D format=0x00000012 pitch=2560 fb=0x03240000
+[19:23:47.888] INFO  [HAL   ] AvSetDisplayMode: step=0 mode=0x801010D format=0x12 pitch=2560 fb=0x3240000
+[19:23:47.888] WARN  [HAL   ] AvSendTVEncoderOption: unknown option 0x0F
+[VR texture decode] format=06: 64 snapshots pixel-identical; scalar 183.530 ms, masked 13.603 ms total
+  [VK] XR vertex bindings/frame: 388.9 -> 48.6; all attributes retained
+  [VK] XR descriptors/frame: 13.4 immutable sets reused, 10.9 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 0.0, neither 24.3
+  [VK] XR passes/frame: 18.8 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 174.1 packets, 3407.1 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 7.0 attachment load clears
+  [VK] XR cost/frame: draw 2.29 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 8.36 ms (118 chunks), XR begin/end 0.30/0.27 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=1957 world=0 HUD=0
+  [CS] thread 1010 waiting on guest lock 0x838EF590 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=23505 leaves=23503 (outstanding 2)
+  [CS]     guest 0x001BD31D
+  [CS]     guest 0x00194B66
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x838EF590
+  [VK] XR vertex bindings/frame: 192.0 -> 24.0; all attributes retained
+  [VK] XR descriptors/frame: 2.0 immutable sets reused, 10.0 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 0.0, neither 12.0
+  [VK] XR passes/frame: 18.4 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 137.0 packets, 2912.0 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 7.0 attachment load clears
+  [VK] XR cost/frame: draw 0.48 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 8.28 ms (120 chunks), XR begin/end 0.15/0.21 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=480 world=0 HUD=0
+[fps] 26.8 fps (frame 269), vblank 69.6 Hz
+[XR] frame 300: render=1 tracked=1 recentered=1 flags=0xf state=5
+[XR] submitted 300: cinema quad
+[hitch] frame 309: 50 ms -- 0 programs compiled (0 ms), 1 textures 0.5 MB (1 ms), 12 draws
+  [VK] XR vertex bindings/frame: 192.0 -> 24.0; all attributes retained
+  [VK] XR descriptors/frame: 2.0 immutable sets reused, 10.0 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 0.0, neither 12.0
+  [VK] XR passes/frame: 18.9 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 137.0 packets, 2912.0 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 7.0 attachment load clears
+  [VK] XR cost/frame: draw 0.85 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 8.33 ms (120 chunks), XR begin/end 0.15/0.21 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=480 world=0 HUD=0
+  [AV] SetDisplayMode mode=0x0801010D format=0x00000012 pitch=2560 fb=0x03370000
+[19:24:01.151] INFO  [HAL   ] AvSetDisplayMode: step=0 mode=0x801010D format=0x12 pitch=2560 fb=0x3370000
+[19:24:01.151] WARN  [HAL   ] AvSendTVEncoderOption: unknown option 0x0F
+  [PATH] \Device\CdRom0\MOVIES\PSA.mad
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/MOVIES/PSA.mad
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\MOVIES\PSA.mad
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/MOVIES/PSA.mad
+  [FILE] -> 0x00000000
+  [AV] SetDisplayMode mode=0x0801010D format=0x00000012 pitch=2560 fb=0x03240000
+[19:24:01.185] INFO  [HAL   ] AvSetDisplayMode: step=0 mode=0x801010D format=0x12 pitch=2560 fb=0x3240000
+[19:24:01.185] WARN  [HAL   ] AvSendTVEncoderOption: unknown option 0x0F
+  [PATH] \Device\CdRom0\MOVIES\E3_TITLE.mad
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/MOVIES/e3_title.mad
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\MOVIES\E3_TITLE.mad
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/MOVIES/e3_title.mad
+  [FILE] -> 0x00000000
+  [AV] SetDisplayMode mode=0x0801010D format=0x00000012 pitch=2560 fb=0x03240000
+[19:24:01.785] INFO  [HAL   ] AvSetDisplayMode: step=0 mode=0x801010D format=0x12 pitch=2560 fb=0x3240000
+[19:24:01.785] WARN  [HAL   ] AvSendTVEncoderOption: unknown option 0x0F
+  [VK] XR vertex bindings/frame: 191.9 -> 24.0; all attributes retained
+  [VK] XR descriptors/frame: 2.0 immutable sets reused, 10.0 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 0.0, neither 12.0
+  [VK] XR passes/frame: 18.5 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 136.9 packets, 2910.9 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 7.0 attachment load clears
+  [VK] XR cost/frame: draw 0.52 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 8.28 ms (120 chunks), XR begin/end 0.15/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=479 world=0 HUD=0
+  [AV] SetDisplayMode mode=0x0801010D format=0x00000012 pitch=2560 fb=0x03370000
+[19:24:05.221] INFO  [HAL   ] AvSetDisplayMode: step=0 mode=0x801010D format=0x12 pitch=2560 fb=0x3370000
+[19:24:05.222] WARN  [HAL   ] AvSendTVEncoderOption: unknown option 0x0F
+  [PATH] \Device\CdRom0\sound\streams\STRM_Music_UG0_MB.ast
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/Streams/STRM_Music_UG0_MB.ast
+  [FILE] -> 0x00000000
+[NFSU1 radio] EA TRAX channel 0, 256 decoded samples
+[NFSU1 radio] EA TRAX channel 1, 256 decoded samples
+[fps] 29.9 fps (frame 569), vblank 59.9 Hz
+[XR] frame 600: render=1 tracked=1 recentered=1 flags=0xf state=5
+[XR] submitted 600: cinema quad
+  [VK] XR vertex bindings/frame: 946.4 -> 118.3; all attributes retained
+  [VK] XR descriptors/frame: 47.0 immutable sets reused, 12.1 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 0.0, neither 59.1
+  [VK] XR passes/frame: 18.2 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 278.4 packets, 4798.0 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 7.0 attachment load clears
+  [VK] XR cost/frame: draw 0.54 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 8.36 ms (120 chunks), XR begin/end 0.16/0.21 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=6138 world=0 HUD=0
+  [PATH] \Device\CdRom0\MEMCARD\saveimage.xbx
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/MEMCARD/saveimage.xbx
+  [FILE] -> 0x00000000
+  [CS] thread 1010 waiting on guest lock 0x838EF590 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=39960 leaves=39958 (outstanding 2)
+  [CS]     guest 0x001BD31D
+  [CS]     guest 0x00194B66
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x838EF590
+  [CS] thread 1010 waiting on guest lock 0x002CDF84 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=40425 leaves=40423 (outstanding 2)
+  [CS]     guest 0x002CDF84
+  [CS]     guest 0x0014EA1A
+  [CS]     guest 0x002CDF80
+  [CS]     guest 0x00194C89
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS] thread 1006 waiting on guest lock 0x002CDF84 (held by thread 0)
+  [CS] enters=41185 leaves=41183 (outstanding 2)
+  [CS]     guest 0x002CDF84
+  [CS]     guest 0x0014EEAA
+  [CS]     guest 0x002CDF80
+  [CS]     guest 0x0014F0E5
+  [CS]     guest 0x0014F1F6
+  [CS]     guest 0x0002C490
+  [CS]     guest 0x00265098
+  [CS]     guest 0x000D3EF8
+  [CS]     guest 0x000D3F1F
+  [CS]     guest 0x001C16F8
+  [CS] thread 1010 acquired 0x002CDF84
+  [CS] thread 1006 acquired 0x002CDF84
+  [PATH] \Device\CdRom0\memcard\XBOX_LOCALE_ENGLISH.loc
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/MEMCARD/XBOX_LOCALE_ENGLISH.loc
+  [FILE] -> 0x00000000
+  [PATH] \Device\Harddisk0\partition1\UDATA\45410047\
+[FILEOPEN] caller=00166D0E token=4800000E options=00800021 path=./.local/share/xboxrecomp/UserData//45410047
+  [PATH] \Device\Harddisk0\partition1\UDATA\45410047\
+[FILEOPEN] caller=00166D0E token=4800000E options=00800021 path=./.local/share/xboxrecomp/UserData//45410047
+  [PATH] \Device\Harddisk0\partition1\UDATA\45410047\
+[FILEOPEN] caller=001BCD83 token=4800000E options=00004021 path=./.local/share/xboxrecomp/UserData//45410047
+  [PATH] \Device\Harddisk0\partition1\UDATA\45410047\
+[FILEOPEN] caller=00166D0E token=4800000E options=00800021 path=./.local/share/xboxrecomp/UserData//45410047
+  [PATH] \Device\Harddisk0\partition1\UDATA\45410047\
+[FILEOPEN] caller=001666CA token=4800000E options=00800021 path=./.local/share/xboxrecomp/UserData//45410047
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [VK] XR perspective: frame 689 program 0 scales 1.29618 2.21345 eye 0
+  [PATH] \Device\CdRom0\CARS\SKYLINE\VINYLS.BIN
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/CARS/SKYLINE/VINYLS.BIN
+  [FILE] -> 0x00000000
+  [VK] XR road reflection uses per-eye projection and projective UVs
+  [PATH] \Device\CdRom0\CARS\WHEELS\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/CARS/WHEELS/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\WHEELS\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/CARS/WHEELS/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\SKYLINE\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/CARS/SKYLINE/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [CS] thread 1010 waiting on guest lock 0x002CDF84 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=46063 leaves=46061 (outstanding 2)
+  [CS]     guest 0x002CDF84
+  [CS]     guest 0x0014EA1A
+  [CS]     guest 0x002CDF80
+  [CS]     guest 0x00194C89
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x002CDF84
+  [PATH] \Device\CdRom0\CARS\SKYLINE\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/CARS/SKYLINE/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [VK] XR vertex bindings/frame: 3798.4 -> 474.8; all attributes retained
+  [VK] XR descriptors/frame: 204.5 immutable sets reused, 32.9 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 81.6, alpha only 1.6, neither 154.2
+  [VK] XR passes/frame: 19.1 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 794.5 packets, 14031.7 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 7.3 attachment load clears
+  [VK] XR cost/frame: draw 1.48 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 10.77 ms (120 chunks), XR begin/end 0.17/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=9132 world=6387 HUD=9794
+  [PATH] \Device\CdRom0\CARS\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/CARS/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\SKYLINE\VINYLS.BIN
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/CARS/SKYLINE/VINYLS.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\WHEELS\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/CARS/WHEELS/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PB] NOP trap handled, 1024 so far
+  [VK] XR vertex bindings/frame: 11365.3 -> 1420.7; all attributes retained
+  [VK] XR descriptors/frame: 591.0 immutable sets reused, 119.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 302.4, alpha only 33.2, neither 374.7
+  [VK] XR passes/frame: 21.1 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 2632.8 packets, 43944.1 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.0 attachment load clears
+  [VK] XR cost/frame: draw 4.72 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 18.77 ms (120 chunks), XR begin/end 0.20/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=33772 HUD=36289
+[fps] 30.0 fps (frame 869), vblank 59.9 Hz
+[XR] frame 900: render=1 tracked=1 recentered=1 flags=0xf state=5
+[XR] submitted 900: stereo projection
+  [PATH] \Device\CdRom0\CARS\GOLF\VINYLS.BIN
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/CARS/GOLF/VINYLS.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\GOLF\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/CARS/GOLF/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [VK] XR vertex bindings/frame: 9878.7 -> 1234.8; all attributes retained
+  [VK] XR descriptors/frame: 492.5 immutable sets reused, 124.9 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 181.0, alpha only 41.1, neither 395.3
+  [VK] XR passes/frame: 21.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 2540.4 packets, 43040.2 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.0 attachment load clears
+  [VK] XR cost/frame: draw 4.30 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 17.60 ms (120 chunks), XR begin/end 0.19/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=36492 HUD=21724
+  [PATH] \Device\CdRom0\CARS\GOLF\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/CARS/GOLF/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/CARS/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [VK] XR vertex bindings/frame: 9187.9 -> 1148.5; all attributes retained
+  [VK] XR descriptors/frame: 471.8 immutable sets reused, 102.4 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 1.0, clip only 237.8, alpha only 36.9, neither 298.5
+  [VK] XR passes/frame: 21.1 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 2130.6 packets, 33997.6 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.0 attachment load clears
+  [VK] XR cost/frame: draw 4.06 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 17.30 ms (120 chunks), XR begin/end 0.19/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=26082 HUD=28661
+  [PATH] \Device\CdRom0\GLOBAL\DYNTEX.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/GLOBAL/DYNTEX.BIN
+  [FILE] -> 0x00000000
+[NFSU1 VR] UI race=0 menu=0 settings-access=0 (active package chain)
+  [PATH] \Device\CdRom0\GLOBAL\INGAMEA.BUN
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/GLOBAL/INGAMEA.BUN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\GLOBAL\INGAMEB.LZC
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/GLOBAL/InGameB.lzc
+  [FILE] -> 0x00000000
+[NFSU1 VR] UI race=0 menu=1 settings-access=0 (active package chain)
+  [PATH] \Device\CdRom0\CARS\GOLF\VINYLS.BIN
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/CARS/GOLF/VINYLS.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\LANCER\VINYLS.BIN
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/CARS/LANCER/VINYLS.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\WHEELS\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/CARS/WHEELS/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\WHEELS\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/CARS/WHEELS/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\GOLF\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/CARS/GOLF/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\GOLF\VINYLS.BIN
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/CARS/GOLF/VINYLS.BIN
+  [FILE] -> 0x00000000
+[fps] 30.0 fps (frame 1169), vblank 59.9 Hz
+  [PATH] \Device\CdRom0\CARS\GOLF\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/CARS/GOLF/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\LANCER\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/CARS/LANCER/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+[XR] frame 1200: render=1 tracked=1 recentered=1 flags=0xf state=5
+[XR] submitted 1200: cinema quad
+  [VK] XR vertex bindings/frame: 3000.1 -> 375.0; all attributes retained
+  [VK] XR descriptors/frame: 161.6 immutable sets reused, 25.9 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.1, clip only 15.9, alpha only 1.7, neither 169.9
+  [VK] XR passes/frame: 18.4 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 667.1 packets, 10366.0 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 7.1 attachment load clears
+  [VK] XR cost/frame: draw 1.08 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 13.38 ms (120 chunks), XR begin/end 0.16/0.21 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=16064 world=2906 HUD=1911
+  [PATH] \Device\CdRom0\CARS\LANCER\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/CARS/LANCER/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/CARS/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\LANCER\VINYLS.BIN
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/CARS/LANCER/VINYLS.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\WHEELS\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/CARS/WHEELS/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\LANCER\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/CARS/LANCER/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/CARS/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\SUV\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/CARS/SUV/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\SUV\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/CARS/SUV/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\PANELVAN\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/CARS/PANELVAN/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\PANELVAN\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/CARS/PANELVAN/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\PARCELVAN\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/CARS/PARCELVAN/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\PARCELVAN\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/CARS/PARCELVAN/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\4DR_SEDAN02\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/CARS/4DR_SEDAN02/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\4DR_SEDAN02\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/CARS/4DR_SEDAN02/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\PICKUP\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/CARS/PICKUP/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\PICKUP\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000A options=00000060 path=game/CARS/PICKUP/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [CS] thread 1010 waiting on guest lock 0x838EF590 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=79761 leaves=79758 (outstanding 3)
+  [CS]     guest 0x001BD31D
+  [CS]     guest 0x00194B66
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x838EF590
+  [PATH] \Device\CdRom0\CARS\TAXI02\GEOMETRY.BIN
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/CARS/TAXI02/GEOMETRY.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\CARS\TAXI02\TEXTURES.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/CARS/TAXI02/TEXTURES.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\TRACKS\TRACKB1003.LZC
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/TRACKS/TRACKB1003.lzc
+  [FILE] -> 0x00000000
+  [KERNEL] PsTerminateSystemThread: status=0x00000000 (worker)
+  [HEAP] frees=512 matched=512 blocks=469
+  [KERNEL] KeConnectInterrupt: vector 6 -> routine 0x001EA940 context 0x01204740
+  [KERNEL] KeConnectInterrupt: vector 5 -> routine 0x001E5AC8 context 0x01204724
+  [KERNEL] PsCreateSystemThreadEx #8: routine=0x00165B77 ctx1=0x001A5C60 ctx2=0x00000000
+  [KERNEL] PsCreateSystemThreadEx: spawned worker 0x00165B77 (ctx=0x001A5C60, stack top 0x01303FF0)
+  [KERNEL] KeSetBasePriorityThread(0x01385240, 16)
+  [PATH] \Device\CdRom0\sound\Evt_Sys\Global_.csi
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/Evt_Sys/Global_.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\NFSU_Streams.csi
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/Evt_Sys/NFSU_Streams.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\ENGINE_EVTSYS.csi
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/Evt_Sys/ENGINE_EVTSYS.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\COLLISION_EVTS.csi
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/Evt_Sys/COLLISION_EVTS.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_FE.csi
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_FE.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_TURBO.csi
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_TURBO.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_ENVIRO.csi
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_ENVIRO.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Global\FE_COMMON_MB.abk
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/Global/FE_COMMON_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Car_2\Eng_UG_0\C2U0_M0_ENG_MB.abk
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/Car_2/Eng_UG_0/C2U0_M0_ENG_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Car_2\Eng_UG_0\C2U0_M0_EXH_MB.abk
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/SOUND/Car_2/Eng_UG_0/C2U0_M0_EXH_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Car_2\Eng_UG_0\shifting_SML_MB.abk
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/Car_2/Eng_UG_0/SHIFTING_SML_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Car_1\Eng_UG_0\SparkChatter_00.abk
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/Car_1/Eng_UG_0/Sparkchatter_00.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Skids\SKID_PAV_MB.abk
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/Skids/SKID_PAV_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\TURBO\TURBO_00_MB.abk
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/TURBO/TURBO_00_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\NOS\nitrous_00_mb.abk
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/SOUND/NOS/Nitrous_00_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\ENV_CHINA01_MB.abk
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/IG_GLOBAL/ENV_CHINA01_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\ENV_COMMON_MB.abk
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/IG_GLOBAL/ENV_COMMON_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\IMPACT_MB.abk
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/IG_GLOBAL/IMPACT_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\ROADNOISE_00_MB.abk
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/IG_GLOBAL/ROADNOISE_00_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\SCRAPE_MB.abk
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/SOUND/IG_GLOBAL/SCRAPE_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\WIND_00_MB.abk
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/IG_GLOBAL/WIND_00_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_Music_UG0_MB.abk
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/strmBank/STRM_Music_UG0_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_AMB_Stereo_MB.abk
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/strmBank/STRM_AMB_Stereo_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_AMB_MonoPoint_MB.abk
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/strmBank/STRM_AMB_MonoPoint_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_SpecialStream_MB.abk
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/SOUND/strmBank/STRM_SpecialStream_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_English_Speech_MB.abk
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/strmBank/STRM_English_Speech_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\Global_.csi
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/Evt_Sys/Global_.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\NFSU_Streams.csi
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/Evt_Sys/NFSU_Streams.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\ENGINE_EVTSYS.csi
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/Evt_Sys/ENGINE_EVTSYS.csi
+  [FILE] -> 0x00000000
+  [CS] thread 1010 waiting on guest lock 0x838EF590 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=87222 leaves=87220 (outstanding 2)
+  [CS]     guest 0x001BD31D
+  [CS]     guest 0x00194B66
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x838EF590
+  [PATH] \Device\CdRom0\sound\Evt_Sys\COLLISION_EVTS.csi
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/SOUND/Evt_Sys/COLLISION_EVTS.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_FE.csi
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_FE.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_TURBO.csi
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_TURBO.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Evt_Sys\EVTSYS_ENVIRO.csi
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/Evt_Sys/EVTSYS_ENVIRO.csi
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Global\FE_COMMON_MB.abk
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/Global/FE_COMMON_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Car_2\Eng_UG_0\C2U0_M0_ENG_MB.abk
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/SOUND/Car_2/Eng_UG_0/C2U0_M0_ENG_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Car_2\Eng_UG_0\C2U0_M0_EXH_MB.abk
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/Car_2/Eng_UG_0/C2U0_M0_EXH_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Car_2\Eng_UG_0\shifting_SML_MB.abk
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/Car_2/Eng_UG_0/SHIFTING_SML_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Car_1\Eng_UG_0\SparkChatter_00.abk
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/Car_1/Eng_UG_0/Sparkchatter_00.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\Skids\SKID_PAV_MB.abk
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/Skids/SKID_PAV_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\TURBO\TURBO_00_MB.abk
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/SOUND/TURBO/TURBO_00_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\NOS\nitrous_00_mb.abk
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/NOS/Nitrous_00_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\ENV_CHINA01_MB.abk
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/IG_GLOBAL/ENV_CHINA01_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\ENV_COMMON_MB.abk
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/IG_GLOBAL/ENV_COMMON_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\IMPACT_MB.abk
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/IG_GLOBAL/IMPACT_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\ROADNOISE_00_MB.abk
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/SOUND/IG_GLOBAL/ROADNOISE_00_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\SCRAPE_MB.abk
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/IG_GLOBAL/SCRAPE_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\IG_GLOBAL\WIND_00_MB.abk
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/IG_GLOBAL/WIND_00_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_Music_UG0_MB.abk
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/SOUND/strmBank/STRM_Music_UG0_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_AMB_Stereo_MB.abk
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/SOUND/strmBank/STRM_AMB_Stereo_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_AMB_MonoPoint_MB.abk
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/SOUND/strmBank/STRM_AMB_MonoPoint_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_SpecialStream_MB.abk
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/strmBank/STRM_SpecialStream_MB.abk
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\sound\strmBank\STRM_English_Speech_MB.abk
+[FILEOPEN] caller=00166368 token=4800000E options=00000060 path=game/SOUND/strmBank/STRM_English_Speech_MB.abk
+  [FILE] -> 0x00000000
+  [VK] XR vertex bindings/frame: 2089.6 -> 261.2; all attributes retained
+  [VK] XR descriptors/frame: 114.6 immutable sets reused, 16.0 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 0.0, neither 130.6
+  [VK] XR passes/frame: 18.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 492.8 packets, 7656.0 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 7.0 attachment load clears
+  [VK] XR cost/frame: draw 0.65 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 10.48 ms (120 chunks), XR begin/end 0.16/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=14712 world=0 HUD=0
+  [PATH] \Device\CdRom0\GLOBAL\DYNTEX.BIN
+[FILEOPEN] caller=00166368 token=4800000B options=00000060 path=game/GLOBAL/DYNTEX.BIN
+  [FILE] -> 0x00000000
+  [PATH] \Device\CdRom0\TRACKS\TEX1003TRACK.BIN
+[FILEOPEN] caller=00166368 token=4800000C options=00000060 path=game/TRACKS/TEX1003TRACK.BIN
+  [FILE] -> 0x00000000
+[NFSU1 VR] UI race=1 menu=1 settings-access=0 (active package chain)
+  [PATH] \Device\CdRom0\TRACKS\STREAML1RA.BUN
+[FILEOPEN] caller=00166368 token=4800000F options=00000060 path=game/TRACKS/STREAML1RA.BUN
+  [FILE] -> 0x00000000
+  [VK] XR vertex bindings/frame: 2089.1 -> 261.1; all attributes retained
+  [VK] XR descriptors/frame: 114.6 immutable sets reused, 16.0 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 0.0, neither 130.6
+  [VK] XR passes/frame: 18.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 492.7 packets, 7654.7 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 7.0 attachment load clears
+  [VK] XR cost/frame: draw 0.73 ms, snapshot 0.00 ms, fence 0.03 ms, GPU elapsed 11.07 ms (120 chunks), XR begin/end 4.37/0.23 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=14708 world=0 HUD=0
+[NFSU1 VR] UI race=1 menu=0 settings-access=0 (active package chain)
+[Cockpit] selected via normal camera cycle
+[NFSU1 VR] driving camera=00261980 car=81ade280 type=GOLF fit=GOLF valid=1
+[NFSU1 VR] cockpit render pose: menu=0 car=81ade280 rear=00000000
+[XR] input mode: driving (A nitro, B handbrake, right stick gears)
+  [VK] Cockpit world near clipping on (8 cm)
+  [VK] Cockpit mirrors: omit original blue HUD frame from rear-camera RGB; scenery and alpha retained
+  [PATH] \Device\CdRom0\sound\streams\STRM_AMB_Stereo_MB.ast
+[FILEOPEN] caller=00166368 token=4800000D options=00000060 path=game/SOUND/Streams/STRM_AMB_Stereo_MB.ast
+  [FILE] -> 0x00000000
+[hitch] frame 1470: 126 ms -- 0 programs compiled (0 ms), 243 textures 8.2 MB (70 ms), 2787 draws
+  [VK] Cockpit mirrors: car=GOLF rear-source=1 glass vertices center/left/right=12/30/30
+  [VK] Cockpit hides crossed retail driver cards; original shell retained
+  [VK] Cockpit hides player window glass/tint; body, mirrors and exterior views retained
+  [VK] Cockpit UI: driving instrument panels
+[hitch] frame 1471: 70 ms -- 0 programs compiled (0 ms), 12 textures 1.4 MB (12 ms), 2815 draws
+[VR texture decode] format=0B: 64 snapshots pixel-identical; scalar 80.281 ms, masked 4.576 ms total
+  [PATH] \Device\CdRom0\sound\streams\STRM_Music_UG0_MB.ast
+[FILEOPEN] caller=00166368 token=48000010 options=00000060 path=game/SOUND/Streams/STRM_Music_UG0_MB.ast
+  [FILE] -> 0x00000000
+[NFSU1 radio] EA TRAX channel 0, 256 decoded samples
+[NFSU1 radio] EA TRAX channel 1, 256 decoded samples
+[XR] frame 1500: render=1 tracked=1 recentered=1 flags=0xf state=5
+[XR] submitted 1500: stereo projection
+  [PB] NOP trap handled, 2048 so far
+[fps] 37.3 fps (frame 1542), vblank 59.9 Hz
+  [VK] XR vertex bindings/frame: 35016.3 -> 4377.0; all attributes retained
+  [VK] XR descriptors/frame: 1893.0 immutable sets reused, 295.6 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 683.6, neither 1504.9
+  [VK] XR passes/frame: 25.5 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9904.0 packets, 178352.4 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.5 attachment load clears
+  [VK] XR cost/frame: draw 16.54 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 23.11 ms (120 chunks), XR begin/end 1.90/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=7265 world=155024 HUD=0
+  [VK] XR tracked race: 28.9 fps, frame p50 34.16 ms, p95 36.80 ms, max 70.09 ms (120 frames)
+  [VK] Cockpit mirrors: car=GOLF rear-source=1 glass vertices center/left/right=12/30/0
+[NFSU1 VR] cockpit rear camera restored: manager=81ac0f00 mover=82150d80
+  [PATH] \Device\CdRom0\sound\streams\STRM_AMB_Stereo_MB.ast
+[FILEOPEN] caller=00166368 token=48000011 options=00000060 path=game/SOUND/Streams/STRM_AMB_Stereo_MB.ast
+  [FILE] -> 0x00000000
+  [VK] XR vertex bindings/frame: 35985.1 -> 4498.1; all attributes retained
+  [VK] XR descriptors/frame: 1901.1 immutable sets reused, 347.9 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 588.9, neither 1660.2
+  [VK] XR passes/frame: 24.9 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 10340.7 packets, 179568.4 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 9.0 attachment load clears
+  [VK] XR cost/frame: draw 15.72 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 26.57 ms (120 chunks), XR begin/end 0.21/0.23 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=4257 world=122411 HUD=0
+  [VK] XR tracked race: 31.2 fps, frame p50 30.33 ms, p95 37.28 ms, max 44.45 ms (120 frames)
+  [VK] Cockpit mirrors: car=GOLF rear-source=1 glass vertices center/left/right=12/30/30
+[XR] frame 1800: render=1 tracked=1 recentered=1 flags=0xf state=5
+[XR] submitted 1800: stereo projection
+  [VK] XR vertex bindings/frame: 52845.6 -> 6605.7; all attributes retained
+  [VK] XR descriptors/frame: 2836.0 immutable sets reused, 466.8 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 1043.0, neither 2259.8
+  [VK] XR passes/frame: 25.1 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 14706.5 packets, 268374.1 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 9.0 attachment load clears
+  [VK] XR cost/frame: draw 22.01 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 28.82 ms (120 chunks), XR begin/end 0.24/0.21 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=6378 world=168338 HUD=0
+  [VK] XR tracked race: 27.5 fps, frame p50 36.37 ms, p95 37.74 ms, max 38.86 ms (120 frames)
+  [VK] Cockpit mirrors: car=GOLF rear-source=1 glass vertices center/left/right=12/30/0
+[fps] 29.2 fps (frame 1834), vblank 60.0 Hz
+  [CS] thread 1010 waiting on guest lock 0x838EF590 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=154471 leaves=154469 (outstanding 2)
+  [CS]     guest 0x001BD31D
+  [CS]     guest 0x001949CE
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x838EF590
+  [PATH] \Device\CdRom0\sound\streams\STRM_AMB_MonoPoint_MB.ast
+[FILEOPEN] caller=00166368 token=48000011 options=00000060 path=game/SOUND/Streams/STRM_AMB_MonoPoint_MB.ast
+  [FILE] -> 0x00000000
+  [VK] XR vertex bindings/frame: 51115.5 -> 6389.4; all attributes retained
+  [VK] XR descriptors/frame: 2763.4 immutable sets reused, 431.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 990.1, neither 2204.6
+  [VK] XR passes/frame: 25.4 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 14029.8 packets, 256676.1 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 9.0 attachment load clears
+  [VK] XR cost/frame: draw 21.19 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 28.58 ms (120 chunks), XR begin/end 0.20/0.21 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=15382 world=162072 HUD=0
+  [PATH] \Device\CdRom0\sound\streams\STRM_AMB_Stereo_MB.ast
+[FILEOPEN] caller=00166368 token=48000012 options=00000060 path=game/SOUND/Streams/STRM_AMB_Stereo_MB.ast
+  [FILE] -> 0x00000000
+  [VK] XR tracked race: 27.7 fps, frame p50 35.94 ms, p95 38.96 ms, max 41.72 ms (120 frames)
+  [VK] Cockpit mirrors: car=GOLF rear-source=1 glass vertices center/left/right=12/30/30
+  [PB] NOP trap handled, 3072 so far
+  [VK] XR vertex bindings/frame: 53932.4 -> 6741.6; all attributes retained
+  [VK] XR descriptors/frame: 2932.3 immutable sets reused, 438.5 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 978.2, neither 2392.5
+  [VK] XR passes/frame: 25.3 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 14869.8 packets, 276484.7 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 9.0 attachment load clears
+  [VK] XR cost/frame: draw 22.64 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 28.94 ms (120 chunks), XR begin/end 0.21/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=15491 world=172915 HUD=0
+  [VK] XR tracked race: 26.8 fps, frame p50 37.00 ms, p95 39.96 ms, max 41.03 ms (120 frames)
+[XR] frame 2100: render=1 tracked=1 recentered=1 flags=0xf state=5
+[XR] submitted 2100: stereo projection
+[fps] 27.3 fps (frame 2107), vblank 59.9 Hz
+[Cockpit] original camera selected via normal camera cycle
+[VR settings] saved
+  [VK] XR vertex bindings/frame: 50389.5 -> 6298.7; all attributes retained
+  [VK] XR descriptors/frame: 2753.4 immutable sets reused, 395.9 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 27.1, alpha only 967.1, neither 2155.2
+  [VK] XR passes/frame: 25.4 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 14297.7 packets, 271188.6 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.8 attachment load clears
+  [VK] XR cost/frame: draw 20.70 ms, snapshot 0.00 ms, fence 0.01 ms, GPU elapsed 29.01 ms (120 chunks), XR begin/end 0.19/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=11929 world=165558 HUD=3250
+  [CS] thread 1010 waiting on guest lock 0x838EF590 (held by thread 0)
+  [CS]   holder thread 1006 took it at guest 0x00193DDE (depth 1)
+  [CS] enters=192964 leaves=192962 (outstanding 2)
+  [CS]     guest 0x001BD31D
+  [CS]     guest 0x001949CE
+  [CS]     guest 0x00193AC4
+  [CS]     guest 0x00165BE9
+  [CS]     guest 0x001B3D38
+  [CS]     guest 0x00209B68
+  [CS]     guest 0x00193A90
+  [CS]     guest 0x001EBB28
+  [CS]     guest 0x001EBB28
+  [CS] thread 1010 acquired 0x838EF590
+  [PATH] \Device\CdRom0\sound\streams\STRM_AMB_Stereo_MB.ast
+[FILEOPEN] caller=00166368 token=48000011 options=00000060 path=game/SOUND/Streams/STRM_AMB_Stereo_MB.ast
+  [FILE] -> 0x00000000
+  [VK] XR tracked race: 28.5 fps, frame p50 35.73 ms, p95 37.54 ms, max 38.72 ms (120 frames)
+[hitch] frame 2253: 50 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (2 ms), 4603 draws
+  [VK] XR vertex bindings/frame: 54320.3 -> 6790.0; all attributes retained
+  [VK] XR descriptors/frame: 3004.0 immutable sets reused, 391.0 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 130.0, alpha only 918.8, neither 2346.2
+  [VK] XR passes/frame: 25.2 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 15305.0 packets, 283306.4 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.0 attachment load clears
+  [VK] XR cost/frame: draw 22.69 ms, snapshot 0.00 ms, fence 0.01 ms, GPU elapsed 31.18 ms (120 chunks), XR begin/end 0.25/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=427 world=245881 HUD=15596
+  [VK] XR tracked race: 23.7 fps, frame p50 42.07 ms, p95 48.38 ms, max 50.02 ms (120 frames)
+[fps] 25.0 fps (frame 2358), vblank 59.9 Hz
+[XR] frame 2400: render=1 tracked=1 recentered=1 flags=0xf state=5
+[XR] submitted 2400: stereo projection
+  [VK] XR vertex bindings/frame: 67324.1 -> 8415.5; all attributes retained
+  [VK] XR descriptors/frame: 3764.1 immutable sets reused, 443.6 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 123.2, alpha only 1099.0, neither 2985.5
+  [VK] XR passes/frame: 23.3 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 18776.7 packets, 348500.7 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.0 attachment load clears
+  [VK] XR cost/frame: draw 27.61 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 30.62 ms (120 chunks), XR begin/end 0.22/0.23 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=315549 HUD=14788
+  [PB] NOP trap handled, 4096 so far
+  [VK] XR tracked race: 22.8 fps, frame p50 43.69 ms, p95 45.51 ms, max 47.44 ms (120 frames)
+  [VK] XR vertex bindings/frame: 61404.8 -> 7675.6; all attributes retained
+  [VK] XR descriptors/frame: 3404.2 immutable sets reused, 433.6 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 126.5, alpha only 1047.3, neither 2664.0
+  [VK] XR passes/frame: 25.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 17505.4 packets, 320351.1 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.0 attachment load clears
+  [VK] XR cost/frame: draw 25.77 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 30.00 ms (120 chunks), XR begin/end 0.22/0.23 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=406 world=273721 HUD=15176
+  [VK] XR tracked race: 24.3 fps, frame p50 41.24 ms, p95 44.55 ms, max 45.53 ms (120 frames)
+[fps] 24.2 fps (frame 2600), vblank 59.9 Hz
+  [VK] XR vertex bindings/frame: 51181.3 -> 6397.7; all attributes retained
+  [VK] XR descriptors/frame: 2782.3 immutable sets reused, 416.5 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 127.3, alpha only 874.0, neither 2197.5
+  [VK] XR passes/frame: 27.6 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 15117.1 packets, 266812.3 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.0 attachment load clears
+  [VK] XR cost/frame: draw 22.52 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 31.44 ms (120 chunks), XR begin/end 0.22/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=479 world=206466 HUD=15272
+  [VK] XR tracked race: 27.2 fps, frame p50 37.09 ms, p95 39.98 ms, max 40.43 ms (120 frames)
+[XR] frame 2700: render=1 tracked=1 recentered=1 flags=0xf state=5
+[XR] submitted 2700: stereo projection
+[hitch] frame 2722: 59 ms -- 0 programs compiled (0 ms), 44 textures 1.6 MB (7 ms), 2863 draws
+[hitch] frame 2723: 50 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (2 ms), 2870 draws
+[hitch] frame 2727: 55 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2848 draws
+[hitch] frame 2732: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2852 draws
+[hitch] frame 2733: 53 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2847 draws
+[hitch] frame 2734: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2835 draws
+[hitch] frame 2736: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2828 draws
+[hitch] frame 2737: 50 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (2 ms), 2843 draws
+[hitch] frame 2740: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2854 draws
+[hitch] frame 2741: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2842 draws
+[hitch] frame 2742: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (2 ms), 2840 draws
+[hitch] frame 2744: 52 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2826 draws
+[hitch] frame 2746: 52 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (2 ms), 2804 draws
+[hitch] frame 2748: 52 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2806 draws
+[hitch] frame 2750: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2807 draws
+[hitch] frame 2754: 51 ms -- 0 programs compiled (0 ms), 4 textures 1.3 MB (2 ms), 2797 draws
+[hitch] frame 2756: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2779 draws
+[hitch] frame 2757: 50 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2776 draws
+[hitch] frame 2759: 53 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2768 draws
+[hitch] frame 2760: 52 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2778 draws
+  [VK] XR vertex bindings/frame: 40242.4 -> 5030.3; all attributes retained
+  [VK] XR descriptors/frame: 2097.3 immutable sets reused, 417.9 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.1, alpha only 620.3, neither 1769.8
+  [VK] XR passes/frame: 27.4 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 11730.4 packets, 205194.7 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.0 attachment load clears
+  [VK] XR cost/frame: draw 18.25 ms, snapshot 0.00 ms, fence 0.00 ms, GPU elapsed 33.03 ms (120 chunks), XR begin/end 4.71/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=480 world=155653 HUD=15012
+[hitch] frame 2766: 53 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2757 draws
+[hitch] frame 2768: 50 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2748 draws
+[hitch] frame 2771: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2726 draws
+[hitch] frame 2773: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2721 draws
+[hitch] frame 2774: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2734 draws
+[hitch] frame 2776: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2729 draws
+[hitch] frame 2778: 52 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2726 draws
+[hitch] frame 2781: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2737 draws
+[hitch] frame 2783: 50 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2712 draws
+[hitch] frame 2785: 51 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2706 draws
+[XR] session state 4
+[XR] session state 3
+[XR] session state 6
+[XR] session state 1
+[XR] display refresh changed 72.00 -> 90.00 Hz
+[XR] display refresh changed 90.00 -> 72.00 Hz
+[fps] 23.3 fps (frame 2833), vblank 58.5 Hz
+  [PB] NOP trap handled, 5120 so far
+  [VK] XR vertex bindings/frame: 34769.6 -> 4346.2; all attributes retained
+  [VK] XR descriptors/frame: 1691.3 immutable sets reused, 481.8 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 30.7, alpha only 495.4, neither 1647.0
+  [VK] XR passes/frame: 26.7 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9912.0 packets, 172092.9 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.0 attachment load clears
+  [VK] XR cost/frame: draw 14.74 ms, snapshot 0.00 ms, fence 0.01 ms, GPU elapsed 27.06 ms (120 chunks), XR begin/end 13.10/0.05 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=95281 world=41464 HUD=3683
+[hitch] frame 2895: 61 ms -- 0 programs compiled (0 ms), 2 textures 1.2 MB (1 ms), 2093 draws
+  [VK] XR vertex bindings/frame: 32948.3 -> 4118.5; all attributes retained
+  [VK] XR descriptors/frame: 1593.1 immutable sets reused, 466.2 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 0.0, alpha only 435.4, neither 1623.9
+  [VK] XR passes/frame: 23.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9169.5 packets, 161642.0 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 8.0 attachment load clears
+  [VK] XR cost/frame: draw 12.49 ms, snapshot 0.00 ms, fence 0.01 ms, GPU elapsed 22.35 ms (120 chunks), XR begin/end 10.12/0.00 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=134981 world=0 HUD=0
