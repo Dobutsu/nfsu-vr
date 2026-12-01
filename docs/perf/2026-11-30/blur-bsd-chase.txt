@@ -1,0 +1,371 @@
+  [VK] XR tracked race: 68.5 fps, frame p50 14.54 ms, p95 16.57 ms, max 17.94 ms (120 frames)
+[XR] frame 12300: render=1 tracked=1 recentered=1 flags=0x7 state=5
+[XR] submitted 12300: stereo projection
+  [VK] XR vertex bindings/frame: 18501.5 -> 2312.7; all attributes retained
+  [VK] XR descriptors/frame: 805.0 immutable sets reused, 351.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 118.8, alpha only 205.7, neither 831.9
+  [VK] XR GPU passes ms/frame: main 10.26 (600), reflection 1.76 (1080), menu 0.00 (0), small 0.65 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9687.2 packets, 173585.8 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113664 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.28 ms, snapshot 0.00 ms, fence 0.28 ms, GPU elapsed 14.26 ms (120 chunks), XR begin/end 0.63/0.24 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=85482 HUD=14252
+  [VK] XR tracked race: 68.1 fps, frame p50 14.65 ms, p95 16.45 ms, max 17.20 ms (120 frames)
+[fps] 68.0 fps (frame 12452), vblank 60.0 Hz
+  [VK] XR vertex bindings/frame: 18537.5 -> 2317.2; all attributes retained
+  [VK] XR descriptors/frame: 807.3 immutable sets reused, 351.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 121.5, alpha only 205.4, neither 831.6
+  [VK] XR GPU passes ms/frame: main 10.29 (600), reflection 1.67 (1080), menu 0.00 (0), small 0.62 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.8
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9694.0 packets, 173788.3 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113704 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.19 ms, snapshot 0.00 ms, fence 0.28 ms, GPU elapsed 14.17 ms (120 chunks), XR begin/end 0.70/0.25 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=85461 HUD=14585
+  [VK] XR tracked race: 68.5 fps, frame p50 14.54 ms, p95 16.20 ms, max 17.37 ms (120 frames)
+[XR] frame 12600: render=1 tracked=1 recentered=1 flags=0x7 state=5
+[XR] submitted 12600: stereo projection
+  [VK] XR vertex bindings/frame: 18643.1 -> 2330.4; all attributes retained
+  [VK] XR descriptors/frame: 812.8 immutable sets reused, 352.4 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 124.0, alpha only 205.7, neither 835.4
+  [VK] XR GPU passes ms/frame: main 10.26 (600), reflection 1.75 (1080), menu 0.00 (0), small 0.65 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.8
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9728.8 packets, 174560.9 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113760 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.11 ms, snapshot 0.00 ms, fence 0.34 ms, GPU elapsed 14.21 ms (120 chunks), XR begin/end 0.77/0.24 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=85903 HUD=14886
+  [PB] NOP trap handled, 19456 so far
+  [VK] XR tracked race: 67.9 fps, frame p50 14.49 ms, p95 16.70 ms, max 17.74 ms (120 frames)
+  [VK] XR vertex bindings/frame: 18728.1 -> 2341.0; all attributes retained
+  [VK] XR descriptors/frame: 816.6 immutable sets reused, 353.9 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.6, alpha only 206.0, neither 838.9
+  [VK] XR GPU passes ms/frame: main 10.30 (600), reflection 1.72 (1080), menu 0.00 (0), small 0.67 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.8
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9781.3 packets, 175941.1 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113974 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.10 ms, snapshot 0.00 ms, fence 0.37 ms, GPU elapsed 14.23 ms (120 chunks), XR begin/end 0.80/0.25 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=86371 HUD=15073
+  [VK] XR tracked race: 68.0 fps, frame p50 14.61 ms, p95 16.50 ms, max 17.61 ms (120 frames)
+  [VK] XR vertex bindings/frame: 18621.7 -> 2327.7; all attributes retained
+  [VK] XR descriptors/frame: 810.7 immutable sets reused, 353.1 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 126.6, alpha only 206.2, neither 831.0
+  [VK] XR GPU passes ms/frame: main 10.29 (600), reflection 1.74 (1080), menu 0.00 (0), small 0.64 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9756.7 packets, 176102.4 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 114028 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.42 ms, snapshot 0.00 ms, fence 0.22 ms, GPU elapsed 14.30 ms (120 chunks), XR begin/end 0.54/0.25 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=85751 HUD=15194
+  [VK] XR tracked race: 68.6 fps, frame p50 14.42 ms, p95 16.36 ms, max 17.00 ms (120 frames)
+[XR] frame 12900: render=1 tracked=1 recentered=1 flags=0x7 state=5
+[XR] submitted 12900: stereo projection
+  [VK] XR vertex bindings/frame: 18396.9 -> 2299.6; all attributes retained
+  [VK] XR descriptors/frame: 800.5 immutable sets reused, 349.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.8, alpha only 205.3, neither 818.7
+  [VK] XR GPU passes ms/frame: main 10.25 (600), reflection 1.67 (1080), menu 0.00 (0), small 0.67 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.8
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9629.4 packets, 173998.7 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113837 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.10 ms, snapshot 0.00 ms, fence 0.32 ms, GPU elapsed 14.10 ms (120 chunks), XR begin/end 0.70/0.24 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=84603 HUD=15092
+  [VK] XR tracked race: 68.9 fps, frame p50 14.41 ms, p95 16.33 ms, max 17.90 ms (120 frames)
+  [VK] XR vertex bindings/frame: 19308.1 -> 2413.5; all attributes retained
+  [VK] XR descriptors/frame: 854.5 immutable sets reused, 352.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.2, alpha only 209.1, neither 872.4
+  [VK] XR GPU passes ms/frame: main 10.58 (600), reflection 1.73 (1080), menu 0.00 (0), small 0.70 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9919.9 packets, 177255.6 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113908 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.65 ms, snapshot 0.00 ms, fence 0.21 ms, GPU elapsed 14.56 ms (120 chunks), XR begin/end 0.53/0.24 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=90082 HUD=15030
+[fps] 67.6 fps (frame 13128), vblank 59.9 Hz
+  [VK] XR tracked race: 63.8 fps, frame p50 15.69 ms, p95 17.37 ms, max 18.08 ms (120 frames)
+[XR] frame 13200: render=1 tracked=1 recentered=1 flags=0x7 state=5
+[XR] submitted 13200: stereo projection
+  [VK] XR vertex bindings/frame: 20628.0 -> 2578.5; all attributes retained
+  [VK] XR descriptors/frame: 929.9 immutable sets reused, 359.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 116.7, alpha only 218.7, neither 953.9
+  [VK] XR GPU passes ms/frame: main 11.55 (600), reflection 1.79 (1080), menu 0.00 (0), small 0.69 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 2.0
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 10280.7 packets, 182700.8 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113787 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 10.91 ms, snapshot 0.00 ms, fence 0.07 ms, GPU elapsed 15.58 ms (120 chunks), XR begin/end 0.22/0.24 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=99942 HUD=14003
+  [VK] XR tracked race: 61.2 fps, frame p50 16.32 ms, p95 17.95 ms, max 18.67 ms (120 frames)
+  [PB] NOP trap handled, 20480 so far
+  [VK] XR vertex bindings/frame: 20151.2 -> 2518.9; all attributes retained
+  [VK] XR descriptors/frame: 899.8 immutable sets reused, 359.6 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.0, alpha only 211.8, neither 922.6
+  [VK] XR GPU passes ms/frame: main 11.03 (600), reflection 1.76 (1080), menu 0.00 (0), small 0.68 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 10203.9 packets, 180613.7 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113627 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 10.44 ms, snapshot 0.00 ms, fence 0.12 ms, GPU elapsed 15.03 ms (120 chunks), XR begin/end 0.25/0.23 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=95149 HUD=15000
+  [VK] XR tracked race: 65.3 fps, frame p50 15.32 ms, p95 16.75 ms, max 17.96 ms (120 frames)
+  [VK] XR vertex bindings/frame: 20740.0 -> 2592.5; all attributes retained
+  [VK] XR descriptors/frame: 931.1 immutable sets reused, 365.1 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.0, alpha only 214.1, neither 957.2
+  [VK] XR GPU passes ms/frame: main 11.16 (600), reflection 1.76 (1080), menu 0.00 (0), small 0.69 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 2.0
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 10380.2 packets, 183599.8 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113896 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 10.30 ms, snapshot 0.00 ms, fence 0.17 ms, GPU elapsed 15.14 ms (120 chunks), XR begin/end 0.35/0.23 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=99418 HUD=15000
+  [VK] XR tracked race: 62.7 fps, frame p50 15.81 ms, p95 17.87 ms, max 18.69 ms (120 frames)
+[XR] frame 13500: render=1 tracked=1 recentered=1 flags=0x7 state=5
+[XR] submitted 13500: stereo projection
+  [VK] XR vertex bindings/frame: 20418.1 -> 2552.3; all attributes retained
+  [VK] XR descriptors/frame: 913.4 immutable sets reused, 362.7 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.0, alpha only 212.0, neither 939.1
+  [VK] XR GPU passes ms/frame: main 11.14 (600), reflection 1.81 (1080), menu 0.00 (0), small 0.63 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 2.1
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 10305.9 packets, 182813.1 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 114157 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.80 ms, snapshot 0.00 ms, fence 0.36 ms, GPU elapsed 15.18 ms (120 chunks), XR begin/end 0.99/0.23 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=97355 HUD=15000
+  [VK] XR tracked race: 64.6 fps, frame p50 15.43 ms, p95 17.26 ms, max 17.64 ms (120 frames)
+  [VK] XR vertex bindings/frame: 19808.4 -> 2476.1; all attributes retained
+  [VK] XR descriptors/frame: 876.2 immutable sets reused, 361.8 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.0, alpha only 208.0, neither 905.0
+  [VK] XR GPU passes ms/frame: main 10.80 (600), reflection 1.74 (1080), menu 0.00 (0), small 0.68 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 2.0
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 10201.2 packets, 182165.1 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 114556 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 10.48 ms, snapshot 0.00 ms, fence 0.06 ms, GPU elapsed 14.80 ms (120 chunks), XR begin/end 0.24/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=93080 HUD=15000
+  [VK] XR tracked race: 64.0 fps, frame p50 15.64 ms, p95 16.96 ms, max 17.72 ms (120 frames)
+[fps] 63.5 fps (frame 13764), vblank 59.9 Hz
+[XR] frame 13800: render=1 tracked=1 recentered=1 flags=0x7 state=5
+[XR] submitted 13800: stereo projection
+  [VK] XR vertex bindings/frame: 19606.8 -> 2450.8; all attributes retained
+  [VK] XR descriptors/frame: 862.9 immutable sets reused, 362.5 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.0, alpha only 208.1, neither 892.4
+  [VK] XR GPU passes ms/frame: main 10.50 (600), reflection 1.76 (1080), menu 0.00 (0), small 0.67 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 10161.4 packets, 181965.7 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 114772 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 10.52 ms, snapshot 0.00 ms, fence 0.01 ms, GPU elapsed 14.54 ms (120 chunks), XR begin/end 0.15/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=91741 HUD=15000
+  [VK] XR tracked race: 65.4 fps, frame p50 15.34 ms, p95 16.46 ms, max 17.49 ms (120 frames)
+  [VK] XR vertex bindings/frame: 18915.5 -> 2364.4; all attributes retained
+  [VK] XR descriptors/frame: 826.3 immutable sets reused, 355.9 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 121.7, alpha only 207.0, neither 853.5
+  [VK] XR GPU passes ms/frame: main 10.36 (600), reflection 1.77 (1080), menu 0.00 (0), small 0.63 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9860.7 packets, 177118.1 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113957 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.55 ms, snapshot 0.00 ms, fence 0.19 ms, GPU elapsed 14.34 ms (120 chunks), XR begin/end 0.56/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=87844 HUD=14608
+  [PB] NOP trap handled, 21504 so far
+  [VK] XR tracked race: 68.2 fps, frame p50 14.61 ms, p95 16.25 ms, max 16.81 ms (120 frames)
+  [VK] XR vertex bindings/frame: 18818.4 -> 2352.3; all attributes retained
+  [VK] XR descriptors/frame: 821.8 immutable sets reused, 354.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 123.8, alpha only 206.7, neither 845.7
+  [VK] XR GPU passes ms/frame: main 10.34 (600), reflection 1.70 (1080), menu 0.00 (0), small 0.66 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9794.1 packets, 176016.9 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113838 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.29 ms, snapshot 0.00 ms, fence 0.35 ms, GPU elapsed 14.32 ms (120 chunks), XR begin/end 0.64/0.25 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=87284 HUD=14856
+  [VK] XR tracked race: 67.7 fps, frame p50 14.70 ms, p95 16.58 ms, max 17.35 ms (120 frames)
+[XR] frame 14100: render=1 tracked=1 recentered=1 flags=0x7 state=5
+[XR] submitted 14100: stereo projection
+  [VK] XR vertex bindings/frame: 18646.8 -> 2330.8; all attributes retained
+  [VK] XR descriptors/frame: 813.7 immutable sets reused, 351.7 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.0, alpha only 205.8, neither 834.6
+  [VK] XR GPU passes ms/frame: main 10.25 (600), reflection 1.71 (1080), menu 0.00 (0), small 0.64 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9730.1 packets, 174465.3 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113814 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.19 ms, snapshot 0.00 ms, fence 0.30 ms, GPU elapsed 14.21 ms (120 chunks), XR begin/end 0.68/0.25 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=85808 HUD=15000
+  [VK] XR tracked race: 68.7 fps, frame p50 14.62 ms, p95 15.99 ms, max 16.51 ms (120 frames)
+  [VK] XR vertex bindings/frame: 18624.8 -> 2328.1; all attributes retained
+  [VK] XR descriptors/frame: 812.7 immutable sets reused, 351.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.0, alpha only 205.8, neither 833.2
+  [VK] XR GPU passes ms/frame: main 10.26 (600), reflection 1.72 (1080), menu 0.00 (0), small 0.64 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9720.9 packets, 174159.9 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113772 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.17 ms, snapshot 0.00 ms, fence 0.28 ms, GPU elapsed 14.18 ms (120 chunks), XR begin/end 0.75/0.24 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=85645 HUD=15000
+  [VK] XR tracked race: 68.6 fps, frame p50 14.48 ms, p95 16.61 ms, max 17.73 ms (120 frames)
+[XR] frame 14400: render=1 tracked=1 recentered=1 flags=0x7 state=5
+[XR] submitted 14400: stereo projection
+  [VK] XR vertex bindings/frame: 18614.5 -> 2326.8; all attributes retained
+  [VK] XR descriptors/frame: 812.1 immutable sets reused, 351.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.0, alpha only 205.8, neither 832.6
+  [VK] XR GPU passes ms/frame: main 10.27 (600), reflection 1.68 (1080), menu 0.00 (0), small 0.67 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9722.3 packets, 174197.5 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113871 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.21 ms, snapshot 0.00 ms, fence 0.29 ms, GPU elapsed 14.20 ms (120 chunks), XR begin/end 0.66/0.25 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=85593 HUD=15000
+[fps] 68.0 fps (frame 14444), vblank 60.0 Hz
+  [VK] XR tracked race: 68.5 fps, frame p50 14.58 ms, p95 16.26 ms, max 16.67 ms (120 frames)
+  [VK] XR vertex bindings/frame: 18622.9 -> 2327.9; all attributes retained
+  [VK] XR descriptors/frame: 812.6 immutable sets reused, 351.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.0, alpha only 205.7, neither 833.2
+  [VK] XR GPU passes ms/frame: main 10.28 (600), reflection 1.78 (1080), menu 0.00 (0), small 0.62 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9744.3 packets, 174792.4 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 114051 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.32 ms, snapshot 0.00 ms, fence 0.29 ms, GPU elapsed 14.30 ms (120 chunks), XR begin/end 0.62/0.25 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=85645 HUD=15000
+  [VK] XR tracked race: 68.3 fps, frame p50 14.50 ms, p95 16.66 ms, max 17.19 ms (120 frames)
+  [PB] NOP trap handled, 22528 so far
+  [VK] XR vertex bindings/frame: 18636.8 -> 2329.6; all attributes retained
+  [VK] XR descriptors/frame: 812.5 immutable sets reused, 352.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 124.2, alpha only 205.9, neither 834.7
+  [VK] XR GPU passes ms/frame: main 10.24 (600), reflection 1.73 (1080), menu 0.00 (0), small 0.67 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9784.6 packets, 175541.4 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 114196 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.14 ms, snapshot 0.00 ms, fence 0.27 ms, GPU elapsed 14.15 ms (120 chunks), XR begin/end 0.71/0.25 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=85846 HUD=14901
+  [VK] XR tracked race: 68.9 fps, frame p50 14.39 ms, p95 16.21 ms, max 17.59 ms (120 frames)
+[XR] frame 14700: render=1 tracked=1 recentered=1 flags=0x7 state=5
+[XR] submitted 14700: stereo projection
+  [VK] XR vertex bindings/frame: 18413.5 -> 2301.7; all attributes retained
+  [VK] XR descriptors/frame: 799.1 immutable sets reused, 351.7 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 116.0, alpha only 206.3, neither 828.5
+  [VK] XR GPU passes ms/frame: main 10.14 (600), reflection 1.76 (1080), menu 0.00 (0), small 0.64 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.8
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9720.7 packets, 175185.1 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 114230 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.10 ms, snapshot 0.00 ms, fence 0.31 ms, GPU elapsed 14.09 ms (120 chunks), XR begin/end 0.70/0.25 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=85517 HUD=13920
+  [VK] XR tracked race: 69.0 fps, frame p50 14.38 ms, p95 16.33 ms, max 16.72 ms (120 frames)
+  [VK] XR vertex bindings/frame: 18447.9 -> 2306.0; all attributes retained
+  [VK] XR descriptors/frame: 803.7 immutable sets reused, 349.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.6, alpha only 205.5, neither 821.9
+  [VK] XR GPU passes ms/frame: main 10.24 (600), reflection 1.68 (1080), menu 0.00 (0), small 0.65 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.8
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9651.1 packets, 174538.6 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 114006 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 9.18 ms, snapshot 0.00 ms, fence 0.28 ms, GPU elapsed 14.12 ms (120 chunks), XR begin/end 0.64/0.23 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=84988 HUD=15069
+  [VK] XR tracked race: 67.9 fps, frame p50 14.78 ms, p95 16.45 ms, max 17.27 ms (120 frames)
+[XR] frame 15000: render=1 tracked=1 recentered=1 flags=0x7 state=5
+[XR] submitted 15000: stereo projection
+  [VK] XR vertex bindings/frame: 18443.6 -> 2305.4; all attributes retained
+  [VK] XR descriptors/frame: 803.4 immutable sets reused, 349.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.0, alpha only 205.7, neither 822.1
+  [VK] XR GPU passes ms/frame: main 10.26 (600), reflection 1.70 (1080), menu 0.00 (0), small 0.66 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9650.1 packets, 174525.7 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113980 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 10.03 ms, snapshot 0.00 ms, fence 0.05 ms, GPU elapsed 14.18 ms (120 chunks), XR begin/end 0.27/0.23 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=85013 HUD=15000
+  [VK] XR tracked race: 65.6 fps, frame p50 15.18 ms, p95 16.64 ms, max 17.12 ms (120 frames)
+[fps] 67.6 fps (frame 15120), vblank 60.0 Hz
+  [VK] XR vertex bindings/frame: 18447.9 -> 2306.0; all attributes retained
+  [VK] XR descriptors/frame: 803.7 immutable sets reused, 349.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 125.6, alpha only 205.7, neither 821.7
+  [VK] XR GPU passes ms/frame: main 10.23 (600), reflection 1.68 (1080), menu 0.00 (0), small 0.63 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.8
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9656.6 packets, 174041.3 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 114091 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 10.37 ms, snapshot 0.00 ms, fence 0.01 ms, GPU elapsed 14.15 ms (120 chunks), XR begin/end 0.16/0.21 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=84987 HUD=15073
+  [VK] XR tracked race: 64.4 fps, frame p50 15.43 ms, p95 16.82 ms, max 17.62 ms (120 frames)
+  [VK] XR vertex bindings/frame: 18700.1 -> 2337.5; all attributes retained
+  [VK] XR descriptors/frame: 817.7 immutable sets reused, 351.1 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 124.1, alpha only 205.7, neither 839.0
+  [VK] XR GPU passes ms/frame: main 10.29 (600), reflection 1.70 (1080), menu 0.00 (0), small 0.65 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.8
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9758.6 packets, 174593.9 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113875 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 10.39 ms, snapshot 0.00 ms, fence 0.01 ms, GPU elapsed 14.24 ms (120 chunks), XR begin/end 0.17/0.22 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=86037 HUD=14895
+  [PB] NOP trap handled, 23552 so far
+  [VK] XR tracked race: 63.6 fps, frame p50 15.64 ms, p95 17.42 ms, max 20.13 ms (120 frames)
+[XR] frame 15300: render=1 tracked=1 recentered=1 flags=0x7 state=5
+[XR] submitted 15300: stereo projection
+  [VK] XR vertex bindings/frame: 18750.0 -> 2343.8; all attributes retained
+  [VK] XR descriptors/frame: 820.5 immutable sets reused, 351.3 created; every draw binds all resources
+  [VK] XR fragment checks/frame: both 0.0, clip only 124.5, alpha only 205.4, neither 842.0
+  [VK] XR GPU passes ms/frame: main 10.32 (600), reflection 1.74 (1080), menu 0.00 (0), small 0.67 (240), other 0.00 (0)
+  [VK] XR passes/frame: 16.0 rendering, 0.0 feedback copies (0.0 MB), 0.0 unused feedback bindings
+  [VK] XR pass resumes/frame: 0.0 (texture copies inside a pass 0.0, new images inside a pass 0.0); texture uploads/frame 0.0, streamed 1.9
+  [VK] XR feedback target swaps/frame: 0.0 (one-pixel border preserved)
+  [VK] XR bulk uploads/frame: 9776.7 packets, 174854.3 words
+  [VK] XR uploads/frame: 0.0 constant blocks reused (0.00 MB); 0 verified, 0 mismatches; 4.0 attachment load clears
+  [VK] XR instance geometry: 113841 candidates byte-checked, 0 rejected
+  [VK] XR shared instances: 0 right-eye draws appended without reupload
+  [VK] XR cost/frame: draw 10.71 ms, snapshot 0.00 ms, fence 0.01 ms, GPU elapsed 14.30 ms (120 chunks), XR begin/end 0.18/0.24 ms, ring flushes 0, snapshot arena 0.0 MB; batches raw=0 fixed=0 program=360 world=86186 HUD=14937
+  [VK] XR tracked race: 63.0 fps, frame p50 15.69 ms, p95 17.34 ms, max 20.23 ms (120 frames)

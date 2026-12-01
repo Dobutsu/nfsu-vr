@@ -1412,6 +1412,15 @@ static VkSurf *surf_get(uint32_t va, uint32_t w, uint32_t h, uint32_t aa_sx, uin
             quest_xr_eye_extent(&ew,&eh);
             if(ew && eh) {
                 double k=eye_scale*(double)w/640.0;
+                /* The 320x240 view feeds blur and bloom only: NFSU2_VR_BLUR_SCALE
+                 * (0.25..1, default 1) shrinks it relative to half the eye. */
+                static double blur_scale=-1;
+                if(blur_scale<0) {
+                    const char *b=getenv("NFSU2_VR_BLUR_SCALE");
+                    blur_scale=b?strtod(b,NULL):1.0;
+                    if(!isfinite(blur_scale) || blur_scale<0.25 || blur_scale>1.0) blur_scale=1.0;
+                }
+                if(w==320) k*=blur_scale;
                 double largest=ew>eh?ew:eh;
                 if(largest*k>s_max_size) k=s_max_size/largest;
                 s->pw=(uint32_t)(ew*k+0.5); s->ph=(uint32_t)(eh*k+0.5);
